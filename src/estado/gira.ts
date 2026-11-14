@@ -8,6 +8,7 @@ import { ErrorJugada, type PorLado } from '../nucleo/comun';
 import { almacenDelNavegador, borrarClave, cargarConVersion, esPartida, guardarConVersion, type Almacen } from './guardado';
 import { apuntar, type CambioNota, type Libreta } from './libreta';
 import { nuevaPartida, type Partida, type ResultadoPartida } from './partida';
+import { apuntarDuelo, apuntarHito, desbloqueados, juntar, progresoVacio, type HitoGira, type Progreso } from './progreso';
 
 /**
  * La gira: la partida entera, de arena en arena (docs/gira.md). Lleva la Honra, los reales, la
@@ -54,6 +55,8 @@ export interface ResumenDuelo {
   libreta: CambioNota[];
   /** Le has ganado de sobra y va a contárselo a su jefe. */
   aviso: IdAviso | null;
+  /** Compañeros que se acaban de desbloquear (las giras de antes no lo traen). */
+  nuevos?: IdCompanero[];
   /** Lo que viene: elegir parada, el premio del jefe o el final (sin Honra). */
   siguiente: 'paradas' | 'premio' | 'fin';
 }
@@ -99,7 +102,8 @@ export type Momento =
   | { tipo: 'era'; antes: number; despues: number }
   /** `resumen`: el del duelo contra el jefe, para seguir desde él (las giras de antes no lo traen). */
   | { tipo: 'premio'; resumen?: ResumenDuelo }
-  | { tipo: 'fin'; victoria: boolean };
+  /** `nuevos`: compañeros que se desbloquean al completar la gira. */
+  | { tipo: 'fin'; victoria: boolean; nuevos?: IdCompanero[] };
 
 export interface Gira {
   semilla: string;
@@ -115,13 +119,19 @@ export interface Gira {
   reales: number;
   cara: number;
   companero: IdCompanero | null;
+  /**
+   * Compañeros que puedes llevar en esta gira (a la venta en la taberna, de premio): los
+   * desbloqueados al empezarla y los que se desbloquean por el camino. Las giras de antes no lo
+   * traen: entonces, los del principio.
+   */
+  desbloqueados?: IdCompanero[];
   bolsa: Bolsa;
   /** La monja solo sale una vez por gira. */
   monjaUsada: boolean;
   /** Lo que la plaza y los secuaces dejan para el siguiente duelo. */
   pendiente: { forastero: boolean; fiesta: boolean; aviso?: IdAviso | null };
-  /** Para el resumen del final. */
-  cuenta: { duelos: number; ganados: number; reales: number };
+  /** Para el resumen del final. `ordagos`: ganados en esta gira (el Dulzainero); las giras de antes no lo traen. */
+  cuenta: { duelos: number; ganados: number; reales: number; ordagos?: number };
   momento: Momento;
 }
 
@@ -130,7 +140,8 @@ export type Premio = 'companero' | 'raro' | 'honra';
 
 // ——— Empezar ———
 
-export function nuevaGira(semilla: string): Gira {
+/** `companeros`: los desbloqueados en giras anteriores (estado/progreso.ts). */
+export function nuevaGira(semilla: string, companeros: readonly IdCompanero[] = []): Gira {
   return {
     semilla,
     azar: estadoDesdeSemilla(`${semilla}/gira`),
@@ -142,18 +153,31 @@ export function nuevaGira(semilla: string): Gira {
     reales: GIRA.realesIniciales,
     cara: CARA.inicial,
     companero: null,
+    desbloqueados: desbloqueados(companeros),
     bolsa: { unUso: [], amuletos: [] },
     monjaUsada: false,
     pendiente: { forastero: false, fiesta: false },
-    cuenta: { duelos: 0, ganados: 0, reales: 0 },
+    cuenta: { duelos: 0, ganados: 0, reales: 0, ordagos: 0 },
     momento: { tipo: 'companero' },
   };
 }
 
+/** Los compañeros que puedes llevar en esta gira. */
+export function companerosDisponibles(gira: Gira): readonly IdCompanero[] {
+  return gira.desbloqueados ?? COMPANEROS_INICIALES;
+}
+
 export function elegirCompanero(gira: Gira, id: IdCompanero): Gira {
   exigir(gira, 'companero');
-  if (!COMPANEROS_INICIALES.includes(id)) throw new ErrorJugada('Ese compañero no está desbloqueado');
+  if (!companerosDisponibles(gira).includes(id)) throw new ErrorJugada('Ese compañero no está desbloqueado');
   return { ...gira, companero: id, momento: { tipo: 'mapa' } };
+}
+
+/** La gira con estos compañeros desbloqueados de más (sin repetir). */
+function conDesbloqueados(gira: Gira, ids: readonly IdCompanero[]): Gira {
+  const actuales = companerosDisponibles(gira);
+  const todos = desbloqueados([...actuales, ...ids]);
+  return todos.length === actuales.length ? gira : { ...gira, desbloqueados: todos };
 }
 
 // ——— Arenas y niveles ———
@@ -228,9 +252,15 @@ export function cuentaDeReales(gira: Gira, partida: Partida, ganado: boolean): {
 /**
  * Cierra el duelo: cobra, apunta en la Libreta, ajusta la Honra y decide qué viene. Perder contra
  * un secuaz quita Honra y se sigue al siguiente nivel; contra el jefe, quita Honra y se repite.
- * La gira solo se acaba sin Honra.
+ * La gira solo se acaba sin Honra. También apunta lo que cuenta para desbloquear compañeros
+ * (`progreso`, lo que se queda de una gira a otra).
  */
-export function terminarDuelo(gira: Gira, partida: Partida, libreta: Libreta): { gira: Gira; libreta: Libreta } {
+export function terminarDuelo(
+  gira: Gira,
+  partida: Partida,
+  libreta: Libreta,
+  progreso: Progreso = progresoVacio(),
+): { gira: Gira; libreta: Libreta; progreso: Progreso } {
   exigir(gira, 'duelo');
   const { duelo } = partida;
   if (duelo.fase !== 'finDuelo' || !duelo.ganador) throw new ErrorJugada('El duelo no ha terminado');
@@ -242,6 +272,21 @@ export function terminarDuelo(gira: Gira, partida: Partida, libreta: Libreta): {
   const honra = ganado ? gira.honra + (conNavaja ? 1 : 0) : gira.honra - 1;
 
   const apuntado = apuntar(libreta, partida.rivalId, partida.estadisticas.observaciones, gira.companero === 'lazarillo' ? 2 : 1);
+  const e = partida.estadisticas;
+  const ordagos = (gira.cuenta.ordagos ?? 0) + e.ordagosGanados;
+  const logros = apuntarDuelo(
+    juntar(progreso, companerosDisponibles(gira)),
+    {
+      rival: partida.rivalId,
+      ganado,
+      farolesCreidos: e.farolesCreidos,
+      ordagosGanados: e.ordagosGanados,
+      lancesPerdidos: e.lancesPerdidos ?? 0,
+      tratosAceptados: e.tratosAceptados ?? 0,
+      ordagosEnLaGira: ordagos,
+    },
+    apuntado.libreta,
+  );
 
   const resultados = [...gira.resultados];
   resultados[gira.nivel] = ganado ? 'ganado' : 'perdido';
@@ -265,11 +310,12 @@ export function terminarDuelo(gira: Gira, partida: Partida, libreta: Libreta): {
     forastero,
     libreta: apuntado.cambios,
     aviso,
+    nuevos: logros.nuevos,
     siguiente,
   };
   return {
     gira: {
-      ...gira,
+      ...conDesbloqueados(gira, logros.progreso.companeros),
       nivel,
       intento,
       resultados,
@@ -277,10 +323,11 @@ export function terminarDuelo(gira: Gira, partida: Partida, libreta: Libreta): {
       reales: gira.reales + total,
       cara: partida.caraJugador,
       pendiente: { ...gira.pendiente, forastero: false, aviso },
-      cuenta: { duelos: gira.cuenta.duelos + 1, ganados: gira.cuenta.ganados + (ganado ? 1 : 0), reales: gira.cuenta.reales + total },
+      cuenta: { duelos: gira.cuenta.duelos + 1, ganados: gira.cuenta.ganados + (ganado ? 1 : 0), reales: gira.cuenta.reales + total, ordagos },
       momento: { tipo: 'resultado', resumen },
     },
     libreta: apuntado.libreta,
+    progreso: logros.progreso,
   };
 }
 
@@ -331,7 +378,7 @@ export function volverAlMapa(gira: Gira): Gira {
 
 // ——— La taberna ———
 
-/** Dos cosas de un uso, un amuleto que no lleves y, a veces, el otro compañero. */
+/** Dos cosas de un uso, un amuleto que no lleves y, a veces, otro de tus compañeros. */
 function surtirTaberna(gira: Gira, azar: Azar): CosaEnVenta[] {
   const catalogo = catalogoDe(gira.arena);
   const deUnUso = azar.barajar(catalogo.filter(esDeUnUso)).slice(0, GIRA.taberna.deUnUso);
@@ -339,7 +386,7 @@ function surtirTaberna(gira: Gira, azar: Azar): CosaEnVenta[] {
     .barajar(catalogo.filter((id) => !esDeUnUso(id) && !gira.bolsa.amuletos.includes(id)))
     .slice(0, GIRA.taberna.amuletos);
   const cosas: CosaEnVenta[] = [...deUnUso, ...amuletos].map((id) => ({ tipo: 'objeto', id, vendida: false }));
-  const otros = COMPANEROS_INICIALES.filter((id) => id !== gira.companero);
+  const otros = companerosDisponibles(gira).filter((id) => id !== gira.companero);
   if (otros.length > 0 && azar.probabilidad(GIRA.taberna.probabilidadCompanero)) {
     cosas.push({ tipo: 'companero', id: azar.elegir(otros), vendida: false });
   }
@@ -503,9 +550,11 @@ export function terminarCalle(gira: Gira, partida: Partida): Gira {
 
 // ——— El premio del jefe y el final ———
 
-/** El compañero que te ofrecen de premio: uno que no lleves. */
+/** El compañero que te ofrecen de premio: uno de los tuyos que no lleves, el mismo cada vez que se mira. */
 export function companeroDePremio(gira: Gira): IdCompanero | null {
-  return COMPANEROS_INICIALES.find((id) => id !== gira.companero) ?? null;
+  const otros = companerosDisponibles(gira).filter((id) => id !== gira.companero);
+  if (otros.length === 0) return null;
+  return new Azar(estadoDesdeSemilla(`${gira.semilla}/premio-a${gira.arena}`)).elegir(otros);
 }
 
 export function premioDisponible(gira: Gira, premio: Premio): boolean {
@@ -547,10 +596,19 @@ export function elegirPremio(gira: Gira, premio: Premio): Gira {
   reales += hucha;
   const cuenta = { ...gira.cuenta, reales: gira.cuenta.reales + hucha };
   const siguiente = gira.arena + 1;
-  if (ARENAS[siguiente]?.niveles) {
+  const abierta = Boolean(ARENAS[siguiente]?.niveles);
+  // Llegar a la arena siguiente (aunque no esté hecha: has ganado a su jefe) y, si no hay más, completar la gira.
+  const hitos: HitoGira[] = [{ tipo: 'arena', arena: siguiente }, ...(abierta ? [] : [{ tipo: 'giraCompleta' } as const])];
+  let logros = { progreso: { companeros: [...companerosDisponibles(gira)], ordagosGanados: 0 }, nuevos: [] as IdCompanero[] };
+  for (const hito of hitos) {
+    const r = apuntarHito(logros.progreso, hito);
+    logros = { progreso: r.progreso, nuevos: [...logros.nuevos, ...r.nuevos] };
+  }
+  const conLogros = conDesbloqueados(gira, logros.nuevos);
+  if (abierta) {
     const { resumen } = momento;
     return {
-      ...gira,
+      ...conLogros,
       companero,
       reales,
       bolsa,
@@ -567,6 +625,7 @@ export function elegirPremio(gira: Gira, premio: Premio): Gira {
               ...resumen,
               siguiente: 'paradas',
               lineas: hucha > 0 ? [...resumen.lineas, { concepto: 'hucha', reales: hucha }] : resumen.lineas,
+              nuevos: logros.nuevos,
               total: resumen.total + hucha,
               reales: { ...resumen.reales, despues: reales },
               honra: { ...resumen.honra, despues: honra },
@@ -575,7 +634,7 @@ export function elegirPremio(gira: Gira, premio: Premio): Gira {
         : { tipo: 'mapa' },
     };
   }
-  return { ...gira, companero, reales, bolsa, honra, cuenta, momento: { tipo: 'fin', victoria: true } };
+  return { ...conLogros, companero, reales, bolsa, honra, cuenta, momento: { tipo: 'fin', victoria: true, nuevos: logros.nuevos } };
 }
 
 // ——— Guardado ———

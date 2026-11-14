@@ -3,7 +3,7 @@ import { esJefe, rivalActual, type Gira, type LineaReales, type Parada, type Res
 import { cargarLibreta, textoNota } from '../../../estado/libreta';
 import { ES } from '../../../textos/es';
 import { BotonApuesta, clases } from '../../componentes/piezas';
-import { Honra, Moneda } from './Piezas';
+import { Desbloqueados, Honra, Moneda } from './Piezas';
 
 const R = ES.gira.resultado;
 const enMinuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
@@ -96,10 +96,13 @@ export function Resultado({ gira, resumen, onParada, onSeguir }: { gira: Gira; r
           </div>
         )}
 
+        <Desbloqueados ids={resumen.nuevos} />
+
         {notas.length > 0 && (
           <div className="libreta-nota">
             <div className="rotulo">{R.libreta}</div>
-            {notas.slice(0, 2).map((t) => (
+            {/* Si hay compañero nuevo, una sola nota: si no, no cabe. */}
+            {notas.slice(0, resumen.nuevos?.length ? 1 : 2).map((t) => (
               <p key={t}>{t}</p>
             ))}
           </div>

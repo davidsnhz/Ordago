@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import type { IdRival } from './datos/rivales';
 import { borrarGira, cargarGira, nuevaGira, type Gira } from './estado/gira';
+import { cargarProgreso } from './estado/progreso';
 import { rivalDeLaDireccion } from './estado/useDuelo';
 import { PantallaGira } from './ui/pantallas/gira/PantallaGira';
 import { Mesa } from './ui/pantallas/Mesa';
@@ -39,7 +40,7 @@ export function App() {
   const aPortada = () => setPantalla({ tipo: 'portada' });
   const giraNueva = () => {
     borrarGira();
-    setPantalla({ tipo: 'gira', gira: nuevaGira(semillaDeGira()) });
+    setPantalla({ tipo: 'gira', gira: nuevaGira(semillaDeGira(), cargarProgreso().companeros) });
   };
 
   switch (pantalla.tipo) {

@@ -25,12 +25,14 @@ import {
   type Parada,
   type Premio,
 } from './gira';
-import { cargarLibreta, guardarLibreta } from './libreta';
+import { cargarLibreta, chismeDeLaMaruja, guardarLibreta } from './libreta';
 import type { Partida, ResultadoPartida } from './partida';
+import { cargarProgreso, guardarProgreso, juntar } from './progreso';
 
 /**
- * La gira en la interfaz: guarda sola en cada cambio (durante el duelo, al final de cada mano) y
- * pasa lo visto en cada duelo a la Libreta. Si algo no se puede hacer, no pasa nada.
+ * La gira en la interfaz: guarda sola en cada cambio (durante el duelo, al final de cada mano),
+ * pasa lo visto en cada duelo a la Libreta y lo desbloqueado al progreso, que se queda de una gira
+ * a otra. Si algo no se puede hacer, no pasa nada.
  */
 export function useGira(inicial: Gira) {
   const [gira, setGira] = useState(inicial);
@@ -43,6 +45,13 @@ export function useGira(inicial: Gira) {
     if (gira.momento.tipo === 'fin') borrarGira();
     else if (gira.momento.tipo !== 'duelo') guardarGira(gira);
   }, [gira]);
+
+  // Lo que se desbloquea por el camino (al acabar una arena, al completar la gira) se queda para siempre.
+  useEffect(() => {
+    const progreso = cargarProgreso();
+    const junto = juntar(progreso, gira.desbloqueados ?? []);
+    if (junto !== progreso) guardarProgreso(junto);
+  }, [gira.desbloqueados]);
 
   /** Aplica un paso de la gira; si no se puede (ErrorJugada), lo deja como estaba. */
   const paso = useCallback((cambio: (g: Gira) => Gira) => {
@@ -61,7 +70,14 @@ export function useGira(inicial: Gira) {
     try {
       const { gira: conDuelo, inicio } = empezarDuelo(actual.current);
       guardarGira(conDuelo);
-      setInicioDuelo(inicio);
+      // La Maruja te cuenta un tic del rival y te lo apunta en la Libreta.
+      if (conDuelo.companero === 'maruja') {
+        const chisme = chismeDeLaMaruja(cargarLibreta(), inicio.partida.rivalId);
+        guardarLibreta(chisme.libreta);
+        setInicioDuelo({ ...inicio, novedades: { ...inicio.novedades, chisme: { tic: chisme.tic } } });
+      } else {
+        setInicioDuelo(inicio);
+      }
       setGira(conDuelo);
     } catch (error) {
       if (!(error instanceof ErrorJugada)) throw error;
@@ -96,8 +112,9 @@ export function useGira(inicial: Gira) {
   const terminar = useCallback((partida: Partida) => {
     const libreta = cargarLibreta();
     try {
-      const r = terminarDuelo(actual.current, partida, libreta);
+      const r = terminarDuelo(actual.current, partida, libreta, cargarProgreso());
       guardarLibreta(r.libreta);
+      guardarProgreso(r.progreso);
       setInicioDuelo(null);
       setGira(r.gira);
     } catch (error) {

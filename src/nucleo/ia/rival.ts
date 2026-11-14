@@ -73,6 +73,10 @@ export interface ContextoRival {
   distraido?: boolean;
   /** Su secuaz le ha avisado: Chema, arrugado hasta que se crezca; Manolo, se suelta una mano antes. */
   avisado?: boolean;
+  /** La Moza le distrae: en esta mano no te lee (ni tu Cara, ni tus faroles, ni tu pulso). */
+  sinLeerte?: boolean;
+  /** El Dulzainero: tus órdagos le dan más miedo (se suma a su Miedo al órdago). */
+  miedoExtra?: number;
 }
 
 /** Cuánto más (o menos) quiere tus envites según su ánimo: crecido te lo quiere todo; arrugado, casi nada. */
@@ -116,11 +120,15 @@ export function decidirRival(vista: VistaRival, ctx: ContextoRival, azar: Azar):
       const lance = vista.lanceActual;
       if (!lance || !vista.envite) throw new Error('Fase de envites sin lance');
       const fuerza = calcularFuerza(vista.cartas, ctx.ganaEmpates ?? vista.quienEsMano === lado, modo);
-      const ajuste =
-        ctx.senal === 'seNota' ? IA.exposicion.ajusteSiSeNota : ctx.senal === 'noSeNota' ? IA.exposicion.ajusteSiNo : 0;
+      const senal = ctx.sinLeerte ? null : ctx.senal;
+      const ajuste = senal === 'seNota' ? IA.exposicion.ajusteSiSeNota : senal === 'noSeNota' ? IA.exposicion.ajusteSiNo : 0;
       const fuerzaUsada = Math.max(0, Math.min(1, fuerza[lance] + ajuste));
       const diferencia = vista.marcador[lado] - vista.marcador[otroLado(lado)];
-      const { parametros, ajusteAceptar } = parametrosConAnimo(ctx.perfil, diferencia, ctx.avisado, vista.numeroMano);
+      const conAnimo = parametrosConAnimo(ctx.perfil, diferencia, ctx.avisado, vista.numeroMano);
+      const { ajusteAceptar } = conAnimo;
+      const parametros = ctx.miedoExtra
+        ? { ...conAnimo.parametros, miedoOrdago: Math.min(10, conAnimo.parametros.miedoOrdago + ctx.miedoExtra) }
+        : conAnimo.parametros;
       const envite = decidirEnvite(
         {
           F: fuerzaUsada,
@@ -129,8 +137,9 @@ export function decidirRival(vista: VistaRival, ctx: ContextoRival, azar: Azar):
           diferencia,
           // En una mano suelta no hay principio ni final que esperar.
           avance: vista.reglas.unaSolaMano ? 1 : Math.max(vista.marcador[lado], vista.marcador[otroLado(lado)]) / vista.reglas.piedrasParaGanar,
-          caraJugador: ctx.caraJugador,
-          tFarol: proporcionFaroles(ctx.memoria),
+          // Distraído por la Moza, te juzga como a cualquiera: Cara normal y faroles los de siempre.
+          caraJugador: ctx.sinLeerte ? IA.aceptar.caraNeutra : ctx.caraJugador,
+          tFarol: ctx.sinLeerte ? IA.aceptar.farolesEsperados : proporcionFaroles(ctx.memoria),
           aceptaTodo: ctx.memoria.manosEnfadado > 0,
           numeroMano: vista.numeroMano,
           ordagoDesdeMano: ctx.perfil.ordagoDesdeMano,

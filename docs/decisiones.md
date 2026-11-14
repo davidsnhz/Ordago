@@ -631,7 +631,7 @@ David pidió seguir con el bar. Las fichas de [La gira](gira.md) ya lo decían c
 - **«Aurelio le invita»:** basta con ganarle, por lo que sea, y vale también en la revancha contra Manolo: la ronda ya se la ha tomado. El aviso de Rubén, en cambio, solo vale la primera vez.
 - **Ocho objetos más, solo desde el bar**, para que la taberna no se quede corta con dos arenas y la primera siga siendo sencilla. Elegí los que le pegan al bar y no piden otra pantalla: la Copa de anís, el Café de puchero, Invitar a una ronda, Hacerle la pelota, la Ristra de ajos, el Yesquero, la Hucha de barro y la Navaja de Albacete. La Gaseosa, el Pañuelo de hierbas y las barajas se quedan para después: piden cosas nuevas en la mesa.
 - **La Navaja de Albacete:** «los órdagos que ganas» son los que te dan el duelo, porque un órdago querido lo acaba. Por eso son 1 de Honra como mucho en cada duelo.
-- **Los compañeros siguen siendo dos:** los otros nueve piden guardar lo desbloqueado entre giras, y eso es otro trabajo. De premio se ofrece el otro de los dos.
+- **Los compañeros siguen siendo dos:** los otros nueve piden guardar lo desbloqueado entre giras, y eso es otro trabajo. De premio se ofrece el otro de los dos. *(Hecho el 14 de noviembre de 2026: ver «Los once compañeros».)*
 
 **Lo que dicen las simulaciones** (300 duelos de cada uno, jugador sensato):
 
@@ -647,12 +647,47 @@ David pidió seguir con el bar. Las fichas de [La gira](gira.md) ya lo decían c
 - **Que Aurelio le invite** apenas cambia nada (44 % frente a 43 %): da más manos achispado, en las que farolea más pero se le ven los tics.
 - **Lo que vale cada objeto** (duelos de cada cien que se ganan de más contra los cuatro del bar, con el jugador sensato, a 20 piedras): los de un uso, entre +0,3 y +1,1 (Hacerle la pelota +0,3, Café de puchero +0,6, Copa de anís +0,8, Invitar a una ronda +1,1), y los amuletos, alrededor de +1 (Yesquero +1,0, Ristra de ajos +0,9). Con 800 duelos, la medida tiene un margen de casi 2 puntos, así que solo dice que ninguno se dispara, y el jugador sensato no aprovecha del todo la Pelota. **La Jarra de Manolo sí se nota: +7,8**, porque cada «no quiero» da una piedra más. La dejo así por ser el premio de un jefe y porque en duelos largos una piedra pesa menos, pero si se ve excesiva es la primera en bajar. La Hucha y la Navaja no se pueden medir así: actúan fuera del duelo.
 
+## Los once compañeros (14 de noviembre de 2026)
+
+David pidió «todo lo que falta de los compañeros». La tabla de `docs/gira.md` decía qué hace cada uno, pero no los detalles. Lo que he decidido, para que David lo cambie si no le convence:
+
+- **La trampa pillada anula la mano.** Vale para el Tahúr (te pillan a ti) y para Don Rodrigo delante del Militar (le pillas tú): la mano se acaba, nadie cobra nada de ella y el otro se lleva 5 piedras. Es lo que ya estaba decidido para el Tahúr; lo he usado igual para el Militar, en vez de solo sumar 5 piedras, porque en una mesa de verdad una mano con trampa no vale.
+- **Que pillen al Tahúr: 8 % por cada punto de Ojo del rival.** El documento solo decía «si el rival tiene mucho Ojo». Con Miguel, 1 de cada 12; con Don Rodrigo, 7 de cada 10. Empecé con un 5 %, pero salía demasiado barato (ver «Lo que dicen las simulaciones»).
+- **El Tahúr mete un rey de verdad antes que un tres**, y solo antes de la Grande. Si en el mazo no queda ni rey ni tres, la seña no se puede usar.
+- **«Perder un lance» (la Moza)** es que el rival cobre algo de un lance: un «no quiero» tuyo, un cobro del recuento o un órdago perdido. Es difícil a propósito: se consigue ganando por órdago en las primeras manos.
+- **La sombra del Monaguillo** funciona como un tic más, con fiabilidad 0,6, y solo cuando el rival abre el lance (un farol al responder no la dispara).
+- **El reparto del Monaguillo** es solo antes del primer mus. Si se pudiera después de descartar, sería un segundo descarte gratis.
+- **El Afilador elige el lance después del «quiero»** y antes de ver las cartas; si lo deja como estaba, no gasta la seña. El suelo de la Cara es 30 o, si ya estabas por debajo, el valor que tenías.
+- **El Veterano echa su envite al usar la seña** (no hay que tirarlo aparte), y su piedra de más no cuenta en los lances arreglados con el trato de Aurelio.
+- **La Maruja apunta con la fiabilidad real del tic**: lo que te cuenta es verdad. Los tics de adorno se apuntan como que no aciertan nunca. Su seña borra los faroles pillados y la penitencia de Don Francisco, y solo se puede usar si hay algo que borrar, para no gastarla en balde.
+- **El Dulzainero suma 2 al Miedo al órdago del rival, con tope en 10.**
+- **Los desbloqueos cuentan también en el duelo suelto**, salvo los de la gira. Sin esto, el Monaguillo (ganar a Don Francisco) no se podría conseguir hasta que esté su arena.
+- **El Jubilado se desbloquea al ganar a Manolo** («llegar a la Montaña Palentina»), aunque la arena no esté hecha. **El Afilador, al acabar la gira tal como está hoy**, que termina en el bar. Cuando haya más arenas, completar la gira pedirá llegar más lejos.
+- **El compañero de premio** es uno al azar de los que tienes y no llevas, el mismo cada vez que miras ese premio.
+
+**Lo que dicen las simulaciones** (`npm run equilibrio -- companeros`; jugador sensato contra los ocho rivales de la facultad y el bar, a las piedras de su nivel, con los mismos repartos con y sin compañero):
+
+| | Primera medida | Después de ajustar |
+| --- | --- | --- |
+| Veterano, seña con dos reyes | **+42,5** (gana el 82 %; duelos de 2,7 manos) | **+9,5** |
+| Veterano, sin seña | +6,6 | +5,8 |
+| Tahúr, cambia en cuanto puede | **+9,4** | **+3,8** |
+| Moza, con la seña | +4,4 (+7,8 el jugador atrevido) | sin tocar |
+| Monaguillo, repite si va flojo | +4,1 (+8,4) | sin tocar |
+| Afilador | +1,9 (+3,4) | sin tocar |
+| Jubilado, Maruja, Militar, Dulzainero | entre −1 y +1 | sin tocar |
+
+- **El Veterano estaba roto y le he cambiado la seña. Es el cambio más grande y David tiene que saberlo.** Un órdago que no se puede rechazar, con solo dos reyes de ocho, ganaba el duelo en la segunda mano 8 de cada 10 veces. Guardarlo para tres reyes seguía dando +19. Así que la seña ya no es un órdago: es **un envite a la Grande que el rival no puede rechazar ni subir**. Probé tres tamaños: con 10 piedras, +22 en total; con 5, +13,9; **con 3, +9,5**, que es lo que queda. Sigue siendo el compañero más fuerte, como pide su precio (14) y lo que cuesta desbloquearlo. Si David prefiere el órdago de verdad, habría que pedirle cuatro reyes o dejarlo para cuando vas perdiendo.
+- **El Tahúr:** con el 5 % por punto de Ojo, dos reyes seguros por duelo daban +9,4 casi sin riesgo en las primeras arenas. Con el 8 % queda en +3,8, y contra los jefes de ojo fino es una apuesta de verdad.
+- **Los cuatro que salen a cero** no están mal: el jugador de la simulación no lee tics, casi no farolea y casi no tira órdagos, que es justo para lo que sirven. Solo se sabrá jugando.
+- **El margen:** la primera medida fue con 40 duelos por rival (unos 5 puntos de margen) y las siguientes con 100 (unos 3). Bastan para ver lo que se dispara, no para afinar un punto.
+
 ## Dudas para fases posteriores
 
 No afectan a lo hecho. Se resolverán al llegar a su fase, preguntando antes. Cada una lleva una propuesta, explicada con un ejemplo en el documento de diseño («Preguntas abiertas»).
 
 - **¿Un duelo a 20 piedras es corto? Decidido:** es la «partida corta» del juego. En las simulaciones dura unas 3–4 manos, unos 2–3 minutos; falta comprobarlo jugando.
 - **El real por «farol no descubierto»: decidido.** Cuenta el farol al que el rival dice «no quiero», como ya hace la Cara.
-- **El Veterano: decidido.** Basta con llevar dos reyes cualesquiera; los treses son reyes.
+- **El Veterano: decidido.** Basta con llevar dos reyes cualesquiera; los treses son reyes. *(Desde el 14 de noviembre su seña es un envite de 3 que no se puede rechazar, no un órdago: ver «Los once compañeros».)*
 - **El Tahúr: decidido.** Su seña cambia en secreto la carta que quieras por un rey del mazo (si no queda ninguno, no se puede usar). Si te pillan, la mano se acaba, nadie cobra nada de ella y el rival se lleva 5 piedras.
 - **Medalla de la Virgen: decidida.** La de antes, descartada (David no le veía sentido). La nueva, aprobada el 13 de octubre: «la primera vez en cada duelo que te pillan un farol, tu Cara no baja», a 9 reales.

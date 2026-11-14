@@ -18,6 +18,7 @@ import { tieneJuego, tienePares } from './mano';
 import {
   ajustarCobros,
   ajustarDeje,
+  lanceDelOrdago,
   piedrasIniciales,
   quienGanaEmpate,
   quienOfreceTrato,
@@ -219,7 +220,7 @@ export function accionesValidas(estado: EstadoDuelo): AccionesValidas {
 
 /**
  * Cambia en secreto una carta de la mano de `lado` por una del mazo (las «cartas de la casa»
- * de Don Rodrigo). No es una jugada: la aplica la regla especial del rival.
+ * de Don Rodrigo, la seña del Tahúr). No es una jugada: la aplica una regla especial.
  */
 export function cambiarCarta(estado: EstadoDuelo, lado: Lado, sale: Carta, entra: Carta): ResultadoAccion {
   if (estado.fase === 'finDuelo') throw new ErrorJugada('El duelo ya ha terminado');
@@ -233,13 +234,53 @@ export function cambiarCarta(estado: EstadoDuelo, lado: Lado, sale: Carta, entra
   return { estado: e, eventos: [{ tipo: 'cartaCambiada', lado, sale, entra }] };
 }
 
+/**
+ * Se vuelve a repartir la mano en curso, con la baraja entera barajada otra vez (la seña del
+ * Monaguillo). Solo antes del primer descarte.
+ */
+export function repartirOtraVez(estado: EstadoDuelo, modificadores: readonly Modificador[] = []): ResultadoAccion {
+  if (estado.fase !== 'mus' || estado.rondasMus > 0) throw new ErrorJugada('Solo se puede repartir otra vez antes del primer descarte');
+  const e = structuredClone(estado) as EstadoDuelo;
+  const azar = new Azar(e.azar);
+  const ctx: Contexto = { e, azar, eventos: [], mods: modificadores };
+  nuevaMano(ctx, true);
+  e.azar = azar.estado();
+  return { estado: e, eventos: ctx.eventos };
+}
+
+/**
+ * Se pilla una trampa: la mano se acaba, nadie cobra nada de ella y el otro se lleva `piedras`
+ * (el Tahúr pillado, o Don Rodrigo delante del Militar).
+ */
+export function anularMano(estado: EstadoDuelo, tramposo: Lado, piedras: number): ResultadoAccion {
+  if (estado.fase === 'finDuelo' || estado.fase === 'finMano') throw new ErrorJugada('No hay mano en curso');
+  const e = structuredClone(estado) as EstadoDuelo;
+  const ctx: Contexto = { e, azar: new Azar(e.azar), eventos: [], mods: [] };
+  const cobra = otroLado(tramposo);
+  e.marcador[cobra] += piedras;
+  e.lances = [];
+  e.lanceActual = null;
+  e.envite = null;
+  e.trato = null;
+  e.recuento = null;
+  emitir(ctx, { tipo: 'manoAnulada', tramposo, cobra, piedras, marcador: { ...e.marcador } });
+  if (e.marcador[cobra] >= e.reglas.piedrasParaGanar || e.reglas.unaSolaMano) {
+    terminarDuelo(ctx, cobra, 'piedras');
+  } else {
+    e.fase = 'finMano';
+    e.turno = null;
+    emitir(ctx, { tipo: 'finMano', numeroMano: e.numeroMano, marcador: { ...e.marcador } });
+  }
+  return { estado: e, eventos: ctx.eventos };
+}
+
 export function limitesEnvite(reglas: Reglas): LimitesEnvite {
   return { enviteMinimo: reglas.enviteMinimo, subidaMinima: reglas.subidaMinima, deje: reglas.deje };
 }
 
 // ——— Fases de la mano ———
 
-function nuevaMano(ctx: Contexto): void {
+function nuevaMano(ctx: Contexto, repetido = false): void {
   const { e, azar } = ctx;
   e.mazo = crearMazo(azar);
   e.cartas = repartir(e.mazo, e.quienEsMano);
@@ -249,7 +290,13 @@ function nuevaMano(ctx: Contexto): void {
   e.envite = null;
   e.recuento = null;
   e.trato = null;
-  emitir(ctx, { tipo: 'reparto', numeroMano: e.numeroMano, quienEsMano: e.quienEsMano, cartas: copiarCartas(e.cartas) });
+  emitir(ctx, {
+    tipo: 'reparto',
+    numeroMano: e.numeroMano,
+    quienEsMano: e.quienEsMano,
+    cartas: copiarCartas(e.cartas),
+    ...(repetido ? { repetido: true as const } : {}),
+  });
   if (rondasMusPermitidas(ctx.mods, e) > 0) {
     e.fase = 'mus';
     e.turno = e.quienEsMano;
@@ -378,10 +425,18 @@ function envidar(ctx: Contexto, lado: Lado, accion: AccionEnvite): void {
       return;
     }
     case 'ordagoQuerido': {
-      // Se enseñan las cartas de ese lance y el ganador se lleva el duelo.
-      registrarLance(ctx, jugado);
-      const ganador = ganadorLance(lance, e.cartas, quienGanaEmpate(ctx.mods, lance, e), e.reglas.modoReyes);
-      emitir(ctx, { tipo: 'ordago', lance, lanzador: resultado.lanzador, ganador, cartas: copiarCartas(e.cartas) });
+      // Se enseñan las cartas de ese lance (o del que diga el Afilador) y el ganador se lleva el duelo.
+      const decide = lanceQueSeJuega(lanceDelOrdago(ctx.mods, lance, resultado.lanzador, e), e);
+      registrarLance(ctx, decide === lance ? jugado : { ...jugado, ordagoA: decide });
+      const ganador = ganadorLance(decide, e.cartas, quienGanaEmpate(ctx.mods, decide, e), e.reglas.modoReyes);
+      emitir(ctx, {
+        tipo: 'ordago',
+        lance: decide,
+        lanzador: resultado.lanzador,
+        ganador,
+        cartas: copiarCartas(e.cartas),
+        ...(decide !== lance ? { cantado: lance } : {}),
+      });
       terminarDuelo(ctx, ganador, 'ordago');
       return;
     }
@@ -482,6 +537,12 @@ function terminarDuelo(ctx: Contexto, ganador: Lado, motivo: MotivoFin): void {
 }
 
 // ——— Utilidades ———
+
+/** El Juego se juega a Punto si nadie lleva juego (y al revés). */
+function lanceQueSeJuega(lance: Lance, e: EstadoDuelo): Lance {
+  if (lance !== 'juego' && lance !== 'punto') return lance;
+  return tieneJuego(e.cartas.jugador, e.reglas.modoReyes) || tieneJuego(e.cartas.rival, e.reglas.modoReyes) ? 'juego' : 'punto';
+}
 
 function emitir(ctx: Contexto, evento: EventoDuelo): void {
   ctx.eventos.push(evento);

@@ -1,22 +1,33 @@
 import { CARA } from '../datos/cara';
 import type { IdCompanero } from '../datos/companeros';
-import { COMPANEROS } from '../datos/companeros';
+import { COMPANEROS, EFECTOS_COMPANEROS } from '../datos/companeros';
 import { piedrasDeFiesta, type IdAviso } from '../datos/gira';
 import { IA } from '../datos/ia';
 import type { IdObjeto } from '../datos/objetos';
 import { REGLAS_BASE, type Reglas } from '../datos/reglas';
-import { animoDe, estaAchispado, manoDeLaCana, parametrosEnLaMano, RIVALES, ticsActivos, type AnimoRival, type IdRival, type PerfilRival } from '../datos/rivales';
+import {
+  animoDe,
+  estaAchispado,
+  manoDeLaCana,
+  parametrosEnLaMano,
+  RIVALES,
+  ticsActivos,
+  type AnimoRival,
+  type DefinicionTic,
+  type IdRival,
+  type PerfilRival,
+} from '../datos/rivales';
 import { Azar, estadoDesdeSemilla, type EstadoAzar } from '../nucleo/azar';
 import { aplicarCambiosDeCara, cambiosDeCara, type CambioCara } from '../nucleo/cara';
 import { mismaCarta, rango, type Carta } from '../nucleo/carta';
 import { ErrorJugada } from '../nucleo/comun';
-import { aplicarAccion, cambiarCarta, crearDuelo, type AccionDuelo, type EstadoDuelo } from '../nucleo/duelo';
+import { accionesValidas, anularMano, aplicarAccion, cambiarCarta, crearDuelo, repartirOtraVez, type AccionDuelo, type EstadoDuelo } from '../nucleo/duelo';
 import type { EventoDuelo } from '../nucleo/eventos';
 import { calcularFuerza } from '../nucleo/ia/fuerza';
 import { memoriaInicial, recordar, type MemoriaRival } from '../nucleo/ia/memoria';
 import { decidirRival, vistaDe, type DecisionRival } from '../nucleo/ia/rival';
 import { seTeNota, sortearTics, type ContextoTic, type MomentoTic, type TicDisparado } from '../nucleo/ia/tics';
-import { LANCES } from '../nucleo/lances';
+import { LANCES, type Lance } from '../nucleo/lances';
 import { tieneJuego, tienePares } from '../nucleo/mano';
 import type { Modificador } from '../nucleo/modificadores';
 import type { Cobro, CobrosDeLaMano } from '../nucleo/recuento';
@@ -59,6 +70,16 @@ export interface ExtrasPartida {
   triplicaOrdago: boolean;
   /** Su secuaz le ha avisado de cómo juegas: arrugado hasta que se crezca. */
   aviso?: IdAviso | null;
+  // Las señas de los compañeros que se desbloquean (noviembre de 2026). Opcionales: las
+  // partidas guardadas de antes no las traen.
+  /** La Moza: en esta mano el rival ni hace tics ni te lee (0 si no). */
+  mozaMano?: number;
+  /** El Dulzainero: en esta mano los tics del rival salen siempre que tienen motivo (0 si no). */
+  jotaMano?: number;
+  /** El Veterano: tu órdago a la Grande no se puede rechazar. */
+  ordagoObligado?: boolean;
+  /** El Afilador: el rival ha querido tu órdago y falta decir a qué lance se juega. */
+  ordagoEnVilo?: boolean;
 }
 
 /** Un tic que se vio y luego se vieron las cartas: va a la Libreta. */
@@ -79,6 +100,10 @@ export interface Estadisticas {
   /** Lances de Grande que se llevó el rival (para la apuesta del forastero). */
   grandesPerdidas: number;
   observaciones: TicObservado[];
+  /** Lances que ha cobrado el rival (para desbloquear a la Moza). Las partidas de antes no lo traen. */
+  lancesPerdidos?: number;
+  /** Tratos de Aurelio que has aceptado (para desbloquear al Militar). */
+  tratosAceptados?: number;
 }
 
 export interface Partida {
@@ -101,7 +126,14 @@ export interface Partida {
 /** Lo que se acaba de usar de la bolsa, para contarlo en el acta. */
 export type EfectoUsado =
   | { tipo: 'orujo' | 'chato' | 'conversacion' | 'apuntes' | 'recaudadora' | 'copaAnis' | 'cafePuchero' | 'invitarRonda' | 'pelota' }
-  | { tipo: 'lazarillo'; carta: Carta };
+  | { tipo: 'lazarillo'; carta: Carta }
+  /** El Tahúr ha cambiado la carta sin que le pillen (si le pillan, lo cuenta el evento `manoAnulada`). */
+  | { tipo: 'tahur'; sale: Carta; entra: Carta }
+  | { tipo: 'jubilado'; tieneJuego: boolean }
+  /** `estaMano`: vale para la mano en curso (si no, para la siguiente). */
+  | { tipo: 'moza' | 'dulzainero'; estaMano: boolean }
+  | { tipo: 'monaguillo' | 'veterano' | 'maruja' | 'militar' }
+  | { tipo: 'afilador'; lance: Lance };
 
 /** Lo que ha pasado con una acción, para que la interfaz lo enseñe. */
 export interface Novedades {
@@ -126,6 +158,10 @@ export interface Novedades {
   aviso: IdAviso | null;
   /** Manolo se acaba de achispar. */
   seAchispa: boolean;
+  /** El Monaguillo: al rival se le oscurece la cara (¿va de farol?). */
+  sombra: boolean;
+  /** La Maruja, al empezar el duelo: el tic que te ha contado (`null` en `tic` si ya lo sabías todo). */
+  chisme: { tic: string | null } | null;
 }
 
 export interface ResultadoPartida {
@@ -147,6 +183,8 @@ const sinNovedades = (): Novedades => ({
   medalla: false,
   aviso: null,
   seAchispa: false,
+  sombra: false,
+  chisme: null,
 });
 
 export function extrasVacios(): ExtrasPartida {
@@ -165,11 +203,24 @@ export function extrasVacios(): ExtrasPartida {
     apuntesUsados: false,
     cartaEnsenada: null,
     triplicaOrdago: false,
+    mozaMano: 0,
+    jotaMano: 0,
+    ordagoObligado: false,
+    ordagoEnVilo: false,
   };
 }
 
 export function estadisticasVacias(): Estadisticas {
-  return { envitesGanados: 0, farolesCreidos: 0, ordagosGanados: 0, ordagosTriplicados: 0, grandesPerdidas: 0, observaciones: [] };
+  return {
+    envitesGanados: 0,
+    farolesCreidos: 0,
+    ordagosGanados: 0,
+    ordagosTriplicados: 0,
+    grandesPerdidas: 0,
+    observaciones: [],
+    lancesPerdidos: 0,
+    tratosAceptados: 0,
+  };
 }
 
 /** Lo que el jugador trae a un duelo de la gira. */
@@ -200,6 +251,10 @@ export function nuevaPartida(
   };
   const enFiesta = piedrasDeFiesta(trae.reglas?.piedrasParaGanar ?? REGLAS_BASE.piedrasParaGanar);
   const modificadores: Modificador[] = extras.fiesta ? [{ id: 'fiesta', piedrasIniciales: () => enFiesta }] : [];
+  // La Moza: empiezas con piedras.
+  if (extras.companero === 'moza') {
+    modificadores.push({ id: 'moza', piedrasIniciales: (lado) => (lado === 'jugador' ? EFECTOS_COMPANEROS.moza.piedrasIniciales : 0) });
+  }
   // La Casa: Don Rodrigo es mano en el primer reparto.
   const { estado, eventos } = crearDuelo({
     semilla,
@@ -224,8 +279,9 @@ export function nuevaPartida(
   return { ...inicio, novedades: { ...inicio.novedades, aviso: extras.aviso ?? null } };
 }
 
+/** Le toca al rival (salvo si ha querido tu órdago y el Afilador está eligiendo el lance). */
 export function leTocaAlRival(partida: Partida): boolean {
-  return partida.duelo.fase !== 'finDuelo' && partida.duelo.turno === 'rival';
+  return partida.duelo.fase !== 'finDuelo' && partida.duelo.turno === 'rival' && !partida.extras.ordagoEnVilo;
 }
 
 export function jugarJugador(partida: Partida, accion: AccionDuelo): ResultadoPartida {
@@ -265,13 +321,48 @@ export function jugarRival(partida: Partida): ResultadoPartida {
   }
 
   const vista = vistaDe(duelo, 'rival');
-  const distraido = partida.extras.sinOrdagoMano === duelo.numeroMano;
+  const { extras: x } = partida;
+  // Darle conversación o el «¡Alto ahí!» del Militar: ni órdago ni subir.
+  const distraido = x.sinOrdagoMano === duelo.numeroMano;
   // Con la pelota hecha, te quiere como si tu Cara estuviera más baja.
-  const caraQueVe = partida.extras.pelotaHastaMano >= duelo.numeroMano ? Math.max(CARA.minimo, partida.caraJugador - CARA.pelota) : partida.caraJugador;
-  const decidida = decidirRival(vista, { perfil, memoria: partida.memoria, caraJugador: caraQueVe, senal, distraido, avisado: Boolean(partida.extras.aviso) }, azar);
+  const caraQueVe = x.pelotaHastaMano >= duelo.numeroMano ? Math.max(CARA.minimo, partida.caraJugador - CARA.pelota) : partida.caraJugador;
+  const decidida = decidirRival(
+    vista,
+    {
+      perfil,
+      memoria: partida.memoria,
+      caraJugador: caraQueVe,
+      senal,
+      distraido,
+      avisado: Boolean(x.aviso),
+      sinLeerte: x.mozaMano === duelo.numeroMano,
+      miedoExtra: x.companero === 'dulzainero' ? EFECTOS_COMPANEROS.dulzainero.miedoOrdago : 0,
+    },
+    azar,
+  );
+  const tuOrdago = Boolean(vista.envite?.ordago) && vista.envite?.envidador === 'jugador';
+  // El Veterano: su envite a la Grande no se puede rechazar (ni subir).
+  const obligado = Boolean(x.ordagoObligado) && vista.envite?.envidador === 'jugador' && duelo.lanceActual === 'grande' && decidida.tipo === 'envite';
   // Le has invitado a una ronda: rechaza tu próximo envite, lleve lo que lleve.
-  const rechaza = partida.extras.invitado && decidida.tipo === 'envite' && vista.envite?.envidador === 'jugador';
-  const decision: DecisionRival = rechaza ? { ...decidida, accion: { tipo: 'noQuiero', lado: 'rival' } } : decidida;
+  const rechaza = !obligado && x.invitado && decidida.tipo === 'envite' && vista.envite?.envidador === 'jugador';
+  const decision: DecisionRival = obligado
+    ? { ...decidida, accion: { tipo: 'quiero', lado: 'rival' } }
+    : rechaza
+      ? { ...decidida, accion: { tipo: 'noQuiero', lado: 'rival' } }
+      : decidida;
+
+  // El Monaguillo: cuando el rival abre de farol, a veces se le oscurece la cara (y a veces en falso).
+  const sombra =
+    x.companero === 'monaguillo' && decision.tipo === 'envite' && vista.envite && !vista.envite.envidador
+      ? sortearTics([SOMBRA_DEL_MONAGUILLO], {
+          cartas: duelo.cartas.rival,
+          modo: duelo.reglas.modoReyes,
+          momento: { tipo: 'envite', lance: decision.lance },
+          decision: { abre: true, farol: decision.envite.farol && decision.accion.tipo !== 'paso', responde: false },
+          caraJugador: partida.caraJugador,
+          faroleo: parametrosEnLaMano(perfil, duelo.numeroMano, Boolean(x.aviso)).faroleo,
+        }, azar).length > 0
+      : false;
 
   // Los tics pueden escaparse justo al decidir un envite.
   const ticsAlDecidir =
@@ -289,14 +380,53 @@ export function jugarRival(partida: Partida): ResultadoPartida {
         )
       : [];
 
+  // El Afilador: te han querido el órdago; antes de enseñar las cartas eliges a qué lance se juega.
+  if (decision.accion.tipo === 'quiero' && tuOrdago && x.companero === 'afilador' && senasQueQuedan(partida) > 0 && duelo.lanceActual) {
+    const quiere: EventoDuelo = { tipo: 'envite', lance: duelo.lanceActual, lado: 'rival', accion: { tipo: 'quiero' } };
+    return {
+      partida: { ...partida, azarIA: azar.estado(), extras: { ...x, ordagoEnVilo: true } },
+      novedades: { ...sinNovedades(), eventos: [quiere], tics: ticsAlDecidir, decision, seTeNota: senal === 'seNota' },
+    };
+  }
+
   const { estado, eventos } = aplicarAccion(duelo, decision.accion, modificadoresDe(partida, tiradaTrato));
-  const extras = rechaza ? { ...partida.extras, invitado: false } : partida.extras;
-  return procesar({ ...partida, duelo: estado, extras }, eventos, azar, {
+  const extras = rechaza ? { ...x, invitado: false } : x;
+  const r = procesar({ ...partida, duelo: estado, extras }, eventos, azar, {
     decision,
     ticsPrevios: ticsAlDecidir,
     seTeNota: senal === 'seNota',
     marcadorAntes: duelo.marcador,
   });
+  return sombra ? { ...r, novedades: { ...r.novedades, sombra } } : r;
+}
+
+/** El «tic» del Monaguillo: el retrato se oscurece cuando el rival abre de farol. */
+const SOMBRA_DEL_MONAGUILLO: DefinicionTic = {
+  id: 'sombraMonaguillo',
+  disparador: 'farol',
+  fiabilidad: EFECTOS_COMPANEROS.monaguillo.fiabilidad,
+  lances: LANCES,
+};
+
+/**
+ * El Afilador: el rival ha querido tu órdago. Se juega en el lance que digas (`null` o el mismo:
+ * como estaba, sin gastar la seña) y se enseñan las cartas.
+ */
+export function resolverOrdago(partida: Partida, lance: Lance | null): ResultadoPartida {
+  const { duelo, extras } = partida;
+  if (!extras.ordagoEnVilo || !duelo.lanceActual) throw new ErrorJugada('No hay ningún órdago esperando');
+  const cantado = duelo.lanceActual;
+  const mismo = (l: Lance) => l === cantado || ((l === 'juego' || l === 'punto') && (cantado === 'juego' || cantado === 'punto'));
+  const cambia = lance !== null && !mismo(lance);
+  const azar = new Azar(partida.azarIA);
+  const mods = modificadoresDe(partida, azar.siguiente());
+  if (cambia) mods.push({ id: 'afilador', lanceDelOrdago: () => lance });
+  const sigue: Partida = { ...partida, extras: { ...extras, ordagoEnVilo: false, senasUsadas: extras.senasUsadas + (cambia ? 1 : 0) } };
+  const { estado, eventos } = aplicarAccion(duelo, { tipo: 'quiero', lado: 'rival' }, mods);
+  // El «quiero» ya se contó cuando lo dijo: no se repite.
+  const sinQuiero = eventos.filter((e) => !(e.tipo === 'envite' && e.lado === 'rival' && e.accion.tipo === 'quiero'));
+  const r = procesar({ ...sigue, duelo: estado }, sinQuiero, azar, { marcadorAntes: duelo.marcador });
+  return cambia ? { ...r, novedades: { ...r.novedades, efecto: { tipo: 'afilador', lance } } } : r;
 }
 
 /** Para probar (modo de depuración): cambia la Cara a mano. */
@@ -380,32 +510,129 @@ export function senasQueQuedan(partida: Partida): number {
   return companero ? Math.max(0, COMPANEROS[companero].senas - senasUsadas) : 0;
 }
 
+/** La mano en la que vale una seña que se usa ahora: la que se juega o, entre manos, la siguiente. */
+const manoQueToca = (duelo: EstadoDuelo) => duelo.numeroMano + (duelo.fase === 'finMano' ? 1 : 0);
+
+/** Los reyes del mazo que el Tahúr puede meter en tu mano (a 8 reyes, los treses también). */
+export function reyesDelMazo(duelo: EstadoDuelo): Carta[] {
+  const rey = rango({ numero: 12, palo: 'oros' }, duelo.reglas.modoReyes);
+  // Primero los reyes de verdad y luego los treses, que cantan menos.
+  return duelo.mazo.cartas.filter((c) => rango(c, duelo.reglas.modoReyes) === rey).sort((a, b) => b.numero - a.numero);
+}
+
+const reyesEnLaMano = (duelo: EstadoDuelo) => {
+  const rey = rango({ numero: 12, palo: 'oros' }, duelo.reglas.modoReyes);
+  return duelo.cartas.jugador.filter((c) => rango(c, duelo.reglas.modoReyes) === rey).length;
+};
+
+/** Si el Veterano puede echar ahora su envite a la Grande: te toca abrir o subir en la Grande y llevas dos reyes. */
+function puedeElVeterano(duelo: EstadoDuelo): boolean {
+  if (duelo.fase !== 'envite' || duelo.lanceActual !== 'grande') return false;
+  const { lado, opciones } = accionesValidas(duelo);
+  return lado === 'jugador' && opciones.some((o) => o.tipo === 'envido' || o.tipo === 'mas') && reyesEnLaMano(duelo) >= EFECTOS_COMPANEROS.veterano.reyesParaLaSena;
+}
+
 export function puedeUsarSena(partida: Partida): boolean {
   const { companero, triplicaOrdago } = partida.extras;
-  if (!companero || senasQueQuedan(partida) <= 0) return false;
-  if (companero === 'lazarillo') return manoEnCurso(partida.duelo);
-  return partida.duelo.fase !== 'finDuelo' && !triplicaOrdago;
+  const { duelo, extras, memoria } = partida;
+  if (!companero || senasQueQuedan(partida) <= 0 || duelo.fase === 'finDuelo' || extras.ordagoEnVilo) return false;
+  switch (companero) {
+    case 'lazarillo':
+    case 'jubilado':
+      return manoEnCurso(duelo);
+    case 'recaudadora':
+      return !triplicaOrdago;
+    case 'tahur':
+      return (duelo.fase === 'mus' || duelo.fase === 'descarte') && reyesDelMazo(duelo).length > 0;
+    case 'moza':
+      return (extras.mozaMano ?? 0) < manoQueToca(duelo);
+    case 'dulzainero':
+      return (extras.jotaMano ?? 0) < manoQueToca(duelo);
+    case 'monaguillo':
+      return duelo.fase === 'mus' && duelo.rondasMus === 0;
+    case 'veterano':
+      return puedeElVeterano(duelo);
+    case 'afilador':
+      // Se usa al resolver el órdago (resolverOrdago), no desde la bolsa.
+      return false;
+    case 'maruja':
+      return memoria.farolesDescubiertos > 0 || memoria.penitencia;
+    case 'militar':
+      return manoEnCurso(duelo) && extras.sinOrdagoMano !== duelo.numeroMano;
+  }
 }
 
 /**
- * La seña del compañero. El Lazarillo te enseña una carta del rival (al azar, de las que lleva
- * ahora); la Recaudadora apunta que el próximo órdago que ganes cobra el triple.
+ * La seña del compañero (docs/gira.md, «Compañeros»). El Tahúr necesita la carta que cambia
+ * (`carta`); los demás, nada. El Veterano echa su envite en el acto.
  */
-export function usarSena(partida: Partida): ResultadoPartida {
+export function usarSena(partida: Partida, eleccion: { carta?: Carta } = {}): ResultadoPartida {
   if (!puedeUsarSena(partida)) throw new ErrorJugada('Ahora no se puede usar la seña');
   const { extras, duelo } = partida;
   const senasUsadas = extras.senasUsadas + 1;
-  if (extras.companero === 'lazarillo') {
-    const azar = new Azar(partida.azarIA);
-    const carta = azar.elegir(duelo.cartas.rival);
-    return {
-      partida: { ...partida, azarIA: azar.estado(), extras: { ...extras, senasUsadas, cartaEnsenada: { mano: duelo.numeroMano, carta } } },
-      novedades: { ...sinNovedades(), efecto: { tipo: 'lazarillo', carta } },
-    };
+  const con = (cambios: Partial<ExtrasPartida>, efecto: EfectoUsado, otra: Partial<Partida> = {}): ResultadoPartida => ({
+    partida: { ...partida, ...otra, extras: { ...extras, senasUsadas, ...cambios } },
+    novedades: { ...sinNovedades(), efecto },
+  });
+  switch (extras.companero!) {
+    case 'lazarillo': {
+      const azar = new Azar(partida.azarIA);
+      const carta = azar.elegir(duelo.cartas.rival);
+      return con({ cartaEnsenada: { mano: duelo.numeroMano, carta } }, { tipo: 'lazarillo', carta }, { azarIA: azar.estado() });
+    }
+    case 'recaudadora':
+      return con({ triplicaOrdago: true }, { tipo: 'recaudadora' });
+    case 'tahur':
+      return cambiaElTahur({ ...partida, extras: { ...extras, senasUsadas } }, eleccion.carta);
+    case 'jubilado':
+      return con({}, { tipo: 'jubilado', tieneJuego: tieneJuego(duelo.cartas.rival, duelo.reglas.modoReyes) });
+    case 'moza':
+      return con({ mozaMano: manoQueToca(duelo) }, { tipo: 'moza', estaMano: manoEnCurso(duelo) });
+    case 'dulzainero':
+      return con({ jotaMano: manoQueToca(duelo) }, { tipo: 'dulzainero', estaMano: manoEnCurso(duelo) });
+    case 'militar':
+      return con({ sinOrdagoMano: duelo.numeroMano }, { tipo: 'militar' });
+    case 'maruja':
+      // Se olvida de tus faroles: los que te ha pillado y la penitencia que te debía.
+      return con({}, { tipo: 'maruja' }, { memoria: { ...partida.memoria, farolesDescubiertos: 0, penitencia: false } });
+    case 'monaguillo': {
+      const azar = new Azar(partida.azarIA);
+      const sigue: Partida = { ...partida, extras: { ...extras, senasUsadas } };
+      const { estado, eventos } = repartirOtraVez(duelo, modificadoresDe(sigue, azar.siguiente()));
+      const r = procesar({ ...sigue, duelo: estado }, eventos, azar, {});
+      return { ...r, novedades: { ...r.novedades, efecto: { tipo: 'monaguillo' } } };
+    }
+    case 'veterano': {
+      // Envida (o sube, si el rival ya había envidado) las piedras del Veterano.
+      const tipo = accionesValidas(duelo).opciones.some((o) => o.tipo === 'envido') ? 'envido' : 'mas';
+      const piedras = EFECTOS_COMPANEROS.veterano.piedrasDeLaSena;
+      const r = jugarJugador({ ...partida, extras: { ...extras, senasUsadas, ordagoObligado: true } }, { tipo, lado: 'jugador', piedras });
+      return { ...r, novedades: { ...r.novedades, efecto: { tipo: 'veterano' } } };
+    }
+    case 'afilador':
+      throw new ErrorJugada('La seña del Afilador se usa al querer el órdago');
   }
+}
+
+/**
+ * El Tahúr cambia `carta` por un rey del mazo. Si el rival tiene buen ojo y le pilla (Ojo · 0,08),
+ * la mano se anula y el rival se lleva 5 piedras.
+ */
+function cambiaElTahur(partida: Partida, carta: Carta | undefined): ResultadoPartida {
+  const { duelo } = partida;
+  if (!carta || !duelo.cartas.jugador.some((c) => mismaCarta(c, carta))) throw new ErrorJugada('El Tahúr necesita una carta de tu mano');
+  const entra = reyesDelMazo(duelo)[0]!;
+  const azar = new Azar(partida.azarIA);
+  const { tahur } = EFECTOS_COMPANEROS;
+  const pillado = azar.probabilidad(RIVALES[partida.rivalId].parametros.ojo * tahur.pilladoPorOjo);
+  if (pillado) {
+    const { estado, eventos } = anularMano(duelo, 'jugador', tahur.castigo);
+    return procesar({ ...partida, duelo: estado }, eventos, azar, { marcadorAntes: duelo.marcador });
+  }
+  const { estado } = cambiarCarta(duelo, 'jugador', carta, entra);
   return {
-    partida: { ...partida, extras: { ...extras, senasUsadas, triplicaOrdago: true } },
-    novedades: { ...sinNovedades(), efecto: { tipo: 'recaudadora' } },
+    partida: { ...partida, duelo: estado, azarIA: azar.estado() },
+    novedades: { ...sinNovedades(), efecto: { tipo: 'tahur', sale: carta, entra } },
   };
 }
 
@@ -435,6 +662,10 @@ function modificadoresDe(partida: Partida, tiradaTrato: number): Modificador[] {
   if (amuletos.includes('yesquero')) {
     mods.push({ id: 'yesquero', ajustarDeje: (piedras, ganador, ordago) => (ganador === 'jugador' && ordago ? piedras + 2 : piedras) });
   }
+  // El Tahúr: una ronda de mus más. El Veterano: tus envites queridos y ganados dan una piedra más.
+  const { companero } = partida.extras;
+  if (companero === 'tahur') mods.push({ id: 'tahur', rondasMus: (rondas) => rondas + 1 });
+  if (companero === 'veterano') mods.push({ id: 'veterano', ajustarCobros: cobrarDelVeterano });
   const { casa, penitencia } = perfil;
   if (casa) {
     mods.push({ id: 'casa', ganaEmpate: (lado, lance) => (casa.lances.includes(lance) ? 'rival' : lado) });
@@ -446,6 +677,19 @@ function modificadoresDe(partida: Partida, tiradaTrato: number): Modificador[] {
     mods.push({ id: 'trato', ofreceTrato: (estado) => (quiereTrato(estado, tiradaTrato) ? 'rival' : null) });
   }
   return mods;
+}
+
+/** El Veterano: detrás de cada envite querido que ganas (sin trato), una piedra más. */
+function cobrarDelVeterano(cobros: Cobro[], estado: Readonly<EstadoDuelo>, ganadores: CobrosDeLaMano['ganadores']): Cobro[] {
+  const ganados = estado.lances.filter((l) => l.envite?.resultado?.tipo === 'querido' && !l.trato && ganadores[l.lance] === 'jugador').map((l) => l.lance);
+  if (ganados.length === 0) return cobros;
+  const lista = [...cobros];
+  for (const lance of ganados) {
+    const tras = lista.findLastIndex((c) => c.lance === lance);
+    const extra: Cobro = { lance, lado: 'jugador', piedras: EFECTOS_COMPANEROS.veterano.piedrasPorEnvite, concepto: 'veterano' };
+    lista.splice(tras < 0 ? lista.length : tras + 1, 0, extra);
+  }
+  return lista;
 }
 
 /** Penitencia: en el primer lance de esta mano en que envidaste, si lo gana él, cobra de más. */
@@ -516,7 +760,11 @@ function sortearTicsDelRival(
   const perfil = RIVALES[partida.rivalId];
   const { duelo, memoria } = partida;
   if (memoria.ofendidaHastaMano >= duelo.numeroMano) return [];
+  // La Moza le distrae: esta mano no hace tics.
+  if (partida.extras.mozaMano === duelo.numeroMano) return [];
   const avisado = Boolean(partida.extras.aviso);
+  // El Dulzainero toca una jota: esta mano, los tics salen siempre que tienen motivo.
+  const jota = partida.extras.jotaMano === duelo.numeroMano;
   const todos = ticsActivos(perfil, Math.max(duelo.marcador.jugador, duelo.marcador.rival));
   // La Ristra de ajos: los tics que no significan nada no salen.
   const tics = partida.extras.amuletos.includes('ristra') ? todos.filter((t) => t.disparador !== 'ninguno') : todos;
@@ -529,7 +777,7 @@ function sortearTicsDelRival(
       decision,
       caraJugador: partida.caraJugador,
       faroleo: parametrosEnLaMano(perfil, duelo.numeroMano, avisado).faroleo,
-      siempreConMotivo: estaAchispado(perfil, duelo.numeroMano, avisado),
+      siempreConMotivo: jota || estaAchispado(perfil, duelo.numeroMano, avisado),
     },
     azar,
   );
@@ -548,21 +796,36 @@ function contarEstadisticas(
   const e: Estadisticas = { ...previas, observaciones: [...previas.observaciones] };
   let x = extras;
   e.farolesCreidos += cambiosCara.filter((c) => c.motivo === 'farolCreido').length;
+  let lancesPerdidos = e.lancesPerdidos ?? 0;
   for (const evento of eventos) {
     if (evento.tipo === 'recuento') {
       for (const l of duelo.lances) {
         if (l.envite?.resultado?.tipo === 'querido' && !l.trato && evento.ganadores[l.lance] === 'jugador') e.envitesGanados++;
       }
       if (evento.ganadores.grande === 'rival') e.grandesPerdidas++;
+      // Lances que cobra el rival en el recuento (los de sus «no quiero» ya se contaron con el deje).
+      const yaContados = new Set(
+        duelo.lances.flatMap((l) => (l.envite?.resultado?.tipo === 'noQuerido' && l.envite.resultado.ganador === 'rival' ? [l.lance] : [])),
+      );
+      const cobrados = new Set(evento.cobros.slice(0, evento.aplicados).filter((c) => c.lado === 'rival').map((c) => c.lance));
+      lancesPerdidos += [...cobrados].filter((lance) => !yaContados.has(lance)).length;
     }
+    if (evento.tipo === 'deje' && evento.lado === 'rival') lancesPerdidos++;
+    if (evento.tipo === 'tratoResuelto' && evento.lado === 'jugador' && evento.acepta) e.tratosAceptados = (e.tratosAceptados ?? 0) + 1;
     if (evento.tipo === 'ordago') {
       if (evento.ganador === 'jugador') e.ordagosGanados++;
+      else lancesPerdidos++;
       if (x.triplicaOrdago) {
         if (evento.ganador === 'jugador') e.ordagosTriplicados++;
         x = { ...x, triplicaOrdago: false };
       }
     }
+    // El envite del Veterano ya está contestado (o la Grande, acabada).
+    if (x.ordagoObligado && ((evento.tipo === 'envite' && evento.lado === 'rival') || evento.tipo === 'finLance' || evento.tipo === 'ordago')) {
+      x = { ...x, ordagoObligado: false };
+    }
   }
+  e.lancesPerdidos = lancesPerdidos;
   return { estadisticas: e, extras: x };
 }
 
@@ -585,6 +848,12 @@ function procesar(
       const r = cambiarCarta(duelo, 'rival', cambio.sale, cambio.entra);
       duelo = r.estado;
       todos.push(...r.eventos);
+      // Delante del Militar no hay trampas: le pilla, se anula la mano y te llevas las piedras.
+      if (partida.extras.companero === 'militar') {
+        const pillado = anularMano(duelo, 'rival', EFECTOS_COMPANEROS.militar.piedrasPorPillarle);
+        duelo = pillado.estado;
+        todos.push(...pillado.eventos);
+      }
     }
   }
 
@@ -607,7 +876,14 @@ function procesar(
   let extras = partida.extras;
   const medalla = extras.amuletos.includes('medalla') && cambiosCara.some((c) => c.motivo === 'farolPillado');
   if (medalla) cambiosCara = cambiosCara.filter((c) => c.motivo !== 'farolPillado');
-  const caraJugador = aplicarCambiosDeCara(partida.caraJugador, cambiosCara);
+  // El Jubilado: un farol pillado te baja la mitad.
+  if (extras.companero === 'jubilado') {
+    const { divideFarolPillado } = EFECTOS_COMPANEROS.jubilado;
+    cambiosCara = cambiosCara.map((c) => (c.motivo === 'farolPillado' ? { ...c, delta: Math.trunc(c.delta / divideFarolPillado) } : c));
+  }
+  let caraJugador = aplicarCambiosDeCara(partida.caraJugador, cambiosCara);
+  // El Afilador: tu Cara no baja de 30 (si ya estaba por debajo, de ahí no baja).
+  if (extras.companero === 'afilador') caraJugador = Math.max(caraJugador, Math.min(partida.caraJugador, EFECTOS_COMPANEROS.afilador.caraMinima));
 
   const contadas = contarEstadisticas(partida.estadisticas, todos, duelo, cambiosCara, extras);
   extras = contadas.extras;
@@ -631,7 +907,7 @@ function procesar(
   const animo = antes !== despues && duelo.fase !== 'finDuelo' ? { antes, despues } : null;
   // Manolo: con el reparto de esta mano le cae la caña de más.
   const cana = manoDeLaCana(perfil, avisadoAntes);
-  const seAchispa = todos.some((e) => e.tipo === 'reparto' && e.numeroMano === cana);
+  const seAchispa = todos.some((e) => e.tipo === 'reparto' && e.numeroMano === cana && !e.repetido);
 
   return {
     partida: {

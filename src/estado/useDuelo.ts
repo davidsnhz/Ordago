@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CARA } from '../datos/cara';
+import type { IdCompanero } from '../datos/companeros';
 import { ORDEN_RIVALES, RIVALES, type IdRival } from '../datos/rivales';
 import type { AccionDuelo } from '../nucleo/duelo';
 import { borrarPartida, cargarPartida, guardarPartida } from './guardado';
 import { apuntar, cargarLibreta, guardarLibreta } from './libreta';
 import { aplicarNovedades, mesaInicial, sacarTic, type EstadoMesa } from './mesa';
+import { apuntarDuelo, cargarProgreso, guardarProgreso } from './progreso';
 import {
   ajustarCara,
   jugarJugador,
@@ -25,6 +27,8 @@ const RITMO = {
   entreTics: 400,
   /** Lo que duran los avisos de la Cara y del pulso. */
   aviso: 2600,
+  /** Lo que se le oscurece la cara al rival (el Monaguillo): un instante. */
+  sombra: 1500,
   /** Lo que le dura al rival la cara que pone (la del final del duelo se queda). */
   reaccion: 2400,
 };
@@ -67,6 +71,8 @@ export function useDuelo({ inicio, alGuardar }: OpcionesDuelo) {
   const [estado, setEstado] = useState(inicio);
   /** Algo tapa la mesa (la ayuda de la Cara, la bolsa): el rival espera. */
   const [pausa, setPausa] = useState(false);
+  /** Duelo suelto: compañeros que se acaban de desbloquear al acabarlo. */
+  const [nuevos, setNuevos] = useState<IdCompanero[]>([]);
   const { partida } = estado;
 
   const jugar = useCallback((accion: AccionDuelo) => {
@@ -95,6 +101,7 @@ export function useDuelo({ inicio, alGuardar }: OpcionesDuelo) {
   /** Duelo suelto nuevo contra `rival` (o el mismo), de cero. */
   const nuevoDuelo = useCallback((rival?: IdRival) => {
     borrarPartida();
+    setNuevos([]);
     setEstado((previo) => empezarDueloSuelto(rival ?? previo.partida.rivalId));
   }, []);
 
@@ -144,6 +151,13 @@ export function useDuelo({ inicio, alGuardar }: OpcionesDuelo) {
     return () => clearTimeout(reloj);
   }, [estado.avisoCara, estado.seTeNota]);
 
+  // La sombra del Monaguillo dura un instante.
+  useEffect(() => {
+    if (!estado.sombra) return;
+    const reloj = setTimeout(() => setEstado((previo) => ({ ...previo, sombra: null })), RITMO.sombra);
+    return () => clearTimeout(reloj);
+  }, [estado.sombra]);
+
   // La cara que pone el rival se le pasa sola, salvo la del final del duelo.
   useEffect(() => {
     if (!estado.reaccion || estado.reaccion.final) return;
@@ -165,7 +179,24 @@ export function useDuelo({ inicio, alGuardar }: OpcionesDuelo) {
       borrarPartida();
       if (apuntado.current !== partida.semilla) {
         apuntado.current = partida.semilla;
-        guardarLibreta(apuntar(cargarLibreta(), partida.rivalId, partida.estadisticas.observaciones).libreta);
+        const libreta = apuntar(cargarLibreta(), partida.rivalId, partida.estadisticas.observaciones).libreta;
+        guardarLibreta(libreta);
+        // También cuenta para desbloquear compañeros.
+        const e = partida.estadisticas;
+        const logros = apuntarDuelo(
+          cargarProgreso(),
+          {
+            rival: partida.rivalId,
+            ganado: partida.duelo.ganador === 'jugador',
+            farolesCreidos: e.farolesCreidos,
+            ordagosGanados: e.ordagosGanados,
+            lancesPerdidos: e.lancesPerdidos ?? 0,
+            tratosAceptados: e.tratosAceptados ?? 0,
+          },
+          libreta,
+        );
+        guardarProgreso(logros.progreso);
+        setNuevos(logros.nuevos);
       }
     }
     // Solo al cambiar de fase o de mano: `partida` cambia en cada jugada.
@@ -181,5 +212,6 @@ export function useDuelo({ inicio, alGuardar }: OpcionesDuelo) {
     pausa,
     setPausa,
     rivalPiensa: leTocaAlRival(partida) && !pausa,
+    nuevos,
   };
 }

@@ -23,6 +23,8 @@ const con = (eventos: EventoDuelo[], extra: Partial<Novedades> = {}): ResultadoP
     medalla: false,
     aviso: null,
     seAchispa: false,
+    sombra: false,
+    chisme: null,
     ...extra,
   },
 });

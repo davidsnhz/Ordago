@@ -16,7 +16,7 @@ Sale con la moneda de oros, a pantalla completa y en vertical.
 
 ## Cómo está ahora mismo
 
-Ya se pueden jugar **las dos primeras arenas de la gira, la facultad y el bar**: eliges compañero (el Lazarillo o la Recaudadora), subes por el mapa contra Miguel, Dani, Rubén y Chema, luego contra Toño, Agustín, Aurelio y Manolo, y entre duelo y duelo paras en la taberna, en la plaza o en la era. Tienes tres de Honra: si pierdes contra un secuaz, sigues; si pierdes contra un jefe, te toca repetir; y sin Honra, se acaba la gira. Lo que vas viendo de cada rival se apunta solo en la Libreta.
+Ya se pueden jugar **las dos primeras arenas de la gira, la facultad y el bar**: eliges compañero (al principio, el Lazarillo o la Recaudadora; los otros nueve se desbloquean jugando y se quedan para siempre), subes por el mapa contra Miguel, Dani, Rubén y Chema, luego contra Toño, Agustín, Aurelio y Manolo, y entre duelo y duelo paras en la taberna, en la plaza o en la era. Tienes tres de Honra: si pierdes contra un secuaz, sigues; si pierdes contra un jefe, te toca repetir; y sin Honra, se acaba la gira. Lo que vas viendo de cada rival se apunta solo en la Libreta.
 
 También se pueden jugar **duelos sueltos** contra cualquiera de los once rivales, sin gira.
 

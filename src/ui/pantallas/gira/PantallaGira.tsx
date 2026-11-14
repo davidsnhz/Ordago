@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import type { Gira } from '../../../estado/gira';
+import { companerosDisponibles, type Gira } from '../../../estado/gira';
 import { aplicarNovedades, mesaInicial } from '../../../estado/mesa';
 import { useGira } from '../../../estado/useGira';
 import { ES } from '../../../textos/es';
@@ -73,7 +73,7 @@ export function PantallaGira({
 
   return (
     <Escenario avisoGirar={ES.mesa.girar}>
-      {momento.tipo === 'companero' && <ElegirCompanero onElegir={g.elegirCompanero} />}
+      {momento.tipo === 'companero' && <ElegirCompanero disponibles={companerosDisponibles(gira)} onElegir={g.elegirCompanero} />}
       {momento.tipo === 'mapa' && <Mapa gira={gira} onJugar={g.aLaMesa} onLibreta={onLibreta} onSalir={onPortada} />}
       {momento.tipo === 'resultado' && <Resultado gira={gira} resumen={momento.resumen} onParada={g.parada} onSeguir={g.seguir} />}
       {momento.tipo === 'taberna' && (
@@ -84,7 +84,7 @@ export function PantallaGira({
       )}
       {momento.tipo === 'era' && <Era gira={gira} antes={momento.antes} despues={momento.despues} onSeguir={g.alMapa} />}
       {momento.tipo === 'premio' && <PremioDelJefe gira={gira} onElegir={g.premio} />}
-      {momento.tipo === 'fin' && <FinDeGira gira={gira} victoria={momento.victoria} onOtra={onOtraGira} onPortada={onPortada} />}
+      {momento.tipo === 'fin' && <FinDeGira gira={gira} victoria={momento.victoria} nuevos={momento.nuevos} onOtra={onOtraGira} onPortada={onPortada} />}
     </Escenario>
   );
 }

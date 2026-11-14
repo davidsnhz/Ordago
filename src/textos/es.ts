@@ -389,6 +389,7 @@ export const ES = {
     punto: 'punto',
     trato: 'trato',
     penitencia: 'penitencia',
+    veterano: 'el Veterano',
   } satisfies Record<ConceptoCobro, string>,
   /** «En juego a la Chica», «al Juego»… */
   alLance: {
@@ -513,6 +514,8 @@ export const ES = {
     ayudaCrecido: (quiereTodo: boolean) => `Va ganando de 5 o más: farolea el doble${quiereTodo ? ' y te lo quiere todo' : ''}`,
     arrugado: 'ARRUGADO',
     ayudaArrugado: 'Va perdiendo de 5 o más: no farolea y casi no quiere',
+    distraido: 'DISTRAÍDO',
+    ayudaDistraido: 'La Moza le ha distraído: esta mano no hace tics, pero tampoco te lee',
     /**
      * El acta narrada: lo que hace cada uno, contado. `rival` es el nombre del rival, o null si
      * lo has hecho tú. Lo del rival va en presente y sin punto (se escribe en versalitas, con su
@@ -661,20 +664,106 @@ export const ES = {
   } satisfies Record<IdObjeto, { nombre: string; efecto: string; corto: string; articulo?: 'el' }>,
   tiposObjeto: { bebida: 'BEBIDA', jugarreta: 'JUGARRETA', amuleto: 'AMULETO', raro: 'OBJETO RARO' } satisfies Record<TipoObjeto, string>,
 
+  /**
+   * Los compañeros. `cuando`: en qué momento se puede usar la seña; `desbloqueo`: qué hay que
+   * hacer para tenerlo (los dos del principio no lo necesitan).
+   */
   companeros: {
     lazarillo: {
       nombre: 'El Lazarillo',
       pasiva: 'La Libreta se rellena el doble de rápido.',
       sena: 'Te enseña una carta del rival.',
       corto: 'te enseña una carta',
+      cuando: 'En cualquier momento de la mano.',
+      desbloqueo: 'Desde el principio.',
     },
     recaudadora: {
       nombre: 'La Recaudadora',
       pasiva: '+2 reales por cada duelo que ganes.',
       sena: 'Si ganas el próximo órdago, cobras el triple de reales.',
       corto: 'órdago al triple',
+      cuando: 'Antes de echar o de querer un órdago.',
+      desbloqueo: 'Desde el principio.',
     },
-  } satisfies Record<IdCompanero, { nombre: string; pasiva: string; sena: string; corto: string }>,
+    tahur: {
+      nombre: 'El Tahúr',
+      pasiva: 'Una ronda de mus más en cada mano.',
+      sena: 'Cambias en secreto una carta tuya por un rey del mazo. Si el rival tiene buen ojo y te pilla, la mano se anula y él se lleva 5 piedras.',
+      corto: 'una carta por un rey',
+      cuando: 'Antes de la Grande, mientras se habla de mus o se descarta.',
+      desbloqueo: 'Que te crean 3 faroles en un mismo duelo.',
+    },
+    jubilado: {
+      nombre: 'El Jubilado',
+      pasiva: 'Los faroles que te pillan te bajan la mitad de Cara.',
+      sena: '«Ya me lo sé»: te dice si el rival lleva juego.',
+      corto: 'te dice si lleva juego',
+      cuando: 'En cualquier momento de la mano.',
+      desbloqueo: 'Llegar a la Montaña Palentina: ganar a Manolo, el jefe del bar.',
+    },
+    moza: {
+      nombre: 'La Moza',
+      pasiva: 'Empiezas cada duelo con 2 piedras.',
+      sena: 'Distrae al rival una mano: no hace tics, pero tampoco te lee a ti (ni tu Cara ni tus faroles).',
+      corto: 'distrae al rival',
+      cuando: 'Durante una mano, o entre dos manos para la siguiente.',
+      desbloqueo: 'Ganar un duelo sin que el rival se lleve ningún lance.',
+    },
+    monaguillo: {
+      nombre: 'El Monaguillo',
+      pasiva: 'Cuando el rival va a farolear, su retrato se oscurece un instante. Acierta 6 de cada 10 veces.',
+      sena: 'Pide que se reparta otra vez: cartas nuevas para los dos.',
+      corto: 'se reparte otra vez',
+      cuando: 'Antes del primer descarte.',
+      desbloqueo: 'Ganar a Don Francisco, el Cura. De momento solo está en el duelo suelto.',
+    },
+    veterano: {
+      nombre: 'El Veterano',
+      pasiva: 'Tus envites queridos y ganados te dan 1 piedra más.',
+      sena: '«A la Grande, y sin rechistar»: si llevas dos reyes (los treses son reyes), envidas 3 a la Grande y el rival no puede ni rechazarlo ni subirlo.',
+      corto: 'envite a la Grande sin rechazo',
+      cuando: 'En la Grande, cuando te toca hablar y llevas dos reyes.',
+      desbloqueo: 'Ganar 10 órdagos, sumando todas tus partidas.',
+    },
+    afilador: {
+      nombre: 'El Afilador',
+      pasiva: 'Tu Cara nunca baja de 30.',
+      sena: 'Cuando el rival te quiere un órdago, eliges en qué lance se juega.',
+      corto: 'cambia el lance del órdago',
+      cuando: 'Sale sola cuando el rival te quiere un órdago.',
+      desbloqueo: 'Completar una gira.',
+    },
+    maruja: {
+      nombre: 'La Maruja',
+      pasiva: 'Al empezar cada duelo te cuenta un tic del rival y te lo apunta en la Libreta.',
+      sena: '«¿Te has enterado?»: le cuenta al rival un chisme sobre ti y se olvida de los faroles que te ha pillado.',
+      corto: 'olvida tus faroles',
+      cuando: 'Cuando te hayan pillado algún farol en el duelo.',
+      desbloqueo: 'Apuntar 10 tics distintos en la Libreta.',
+    },
+    militar: {
+      nombre: 'El Militar',
+      pasiva: 'Delante de él no hay trampas: si Don Rodrigo cambia una carta, le pillas siempre y te llevas 5 piedras.',
+      sena: '«¡Alto ahí!»: en esta mano el rival no puede subir ni tirar órdago.',
+      corto: 'ni órdago ni subir',
+      cuando: 'En cualquier momento de la mano.',
+      desbloqueo: 'Ganar a Aurelio sin aceptarle ningún trato.',
+    },
+    dulzainero: {
+      nombre: 'El Dulzainero',
+      pasiva: 'Tus órdagos van con redoble: al rival le dan más miedo y te los quiere menos.',
+      sena: '«Una jota»: en esta mano, los tics del rival salen siempre que tienen motivo.',
+      corto: 'tics seguros, una mano',
+      cuando: 'Durante una mano, o entre dos manos para la siguiente.',
+      desbloqueo: 'Ganar 3 órdagos en una misma gira.',
+    },
+  } satisfies Record<IdCompanero, { nombre: string; pasiva: string; sena: string; corto: string; cuando: string; desbloqueo: string }>,
+
+  /** Cuando se consigue un compañero nuevo. */
+  desbloqueo: {
+    titulo: (n: number) => (n === 1 ? '¡Compañero nuevo!' : '¡Compañeros nuevos!'),
+    nota: 'Ya puedes llevarlo al empezar una gira, y saldrá en la taberna.',
+  },
 
   libreta: {
     titulo: 'LA LIBRETA',
@@ -696,7 +785,7 @@ export const ES = {
       siempre: 'Siempre',
       sena: (n: number) => `Su seña · ${n} por duelo`,
       porDesbloquear: (n: number) => `Por desbloquear · ${n}`,
-      pista: 'El Tahúr: gana 3 faroles en un mismo duelo.',
+      todos: 'Los tienes todos.',
       empezar: 'EMPEZAR LA GIRA',
     },
 
@@ -770,7 +859,33 @@ export const ES = {
       cafePuchero: 'Un café de puchero: esta mano tienes una ronda más de mus.',
       invitarRonda: (rival: string) => `Invitas a ${rival} a una ronda: no querrá tu próximo envite`,
       pelota: (rival: string) => `Le haces la pelota a ${rival}: dos manos queriéndote más los envites`,
+      tahur: (sale: string, entra: string) => `El Tahúr te cambia el ${sale} por el ${entra}. Nadie se ha dado cuenta.`,
+      tahurPillado: (rival: string, piedras: number) => `¡${rival} te ha pillado el cambio! Mano anulada: se lleva ${piedras} piedras.`,
+      jubilado: (rival: string, tieneJuego: boolean) => `El Jubilado: «${rival} ${tieneJuego ? 'lleva juego' : 'no lleva juego'}. Ya me lo sé.»`,
+      moza: (rival: string, estaMano: boolean) => `La Moza distrae a ${rival}: ${estaMano ? 'esta mano' : 'la próxima mano'} no hará tics, pero tampoco te leerá`,
+      monaguillo: 'El Monaguillo pide que se reparta otra vez.',
+      veterano: (rival: string) => `El Veterano: «¡Tres a la Grande, y sin rechistar!». ${rival} no lo puede rechazar`,
+      afilador: (alLance: string) => `El Afilador cambia el lance: el órdago se juega ${alLance}.`,
+      maruja: (rival: string) => `La Maruja le cuenta un chisme a ${rival}: se olvida de los faroles que te ha pillado`,
+      militar: (rival: string) => `El Militar: «¡Alto ahí!». ${rival} no podrá subir ni tirar órdago esta mano`,
+      militarPilla: (rival: string, piedras: number) => `El Militar ha visto a ${rival} cambiar una carta. Mano anulada: te llevas ${piedras} piedras.`,
+      dulzainero: (estaMano: boolean) => `El Dulzainero se arranca con una jota: ${estaMano ? 'esta mano' : 'la próxima mano'} los tics del rival saldrán siempre que tengan motivo`,
+      /** La Maruja, al empezar el duelo. */
+      chisme: (rival: string, gesto: string, significado: string) => `La Maruja te cuenta: «Cuando ${rival} ${gesto}, ${significado}». Te lo apunta en la Libreta.`,
+      chismeNada: (rival: string) => `La Maruja: «De ${rival} ya sabes tú más que yo».`,
+      /** El Monaguillo ve que el rival va a farolear. */
+      sombra: (rival: string) => `El Monaguillo ve que a ${rival} se le oscurece la cara: ¿va de farol?`,
     },
+    /** La seña del Tahúr: hay que elegir la carta; la del Afilador: el lance. */
+    tahurElige: 'El Tahúr: toca la carta que cambias por un rey',
+    afilador: {
+      titulo: '¡TE LO HA QUERIDO!',
+      texto: (alLance: string) => `El Afilador: «Lo has echado ${alLance}. ¿A qué lance lo jugamos?»`,
+      igual: (alLance: string) => `ASÍ, ${alLance.toUpperCase()}`,
+      cambiar: (alLance: string) => alLance.toUpperCase(),
+      juegoOPunto: 'al Juego (o al Punto)',
+    },
+    sombra: '¿FAROL?',
 
     finDuelo: 'SEGUIR',
 

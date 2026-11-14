@@ -408,6 +408,72 @@
   line-height: 1.25;
 }
 
+/* La seña del Tahúr: toca la carta que cambias (o cancela). Tapa los botones, que no hacen falta. */
+.mesa__nota-tahur {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  min-height: 62px;
+  box-sizing: border-box;
+  z-index: 26;
+}
+
+.mesa__nota-tahur span {
+  flex: 1;
+}
+
+/*
+ * El Monaguillo: la sombra de un farol. Ocupa el sitio del retrato (310 × 236, ampliado como él) y
+ * se va sola; sin degradados, una tinta plana que entra y sale.
+ */
+.mesa__sombra {
+  position: absolute;
+  left: 40px;
+  top: 176px;
+  width: 310px;
+  height: 236px;
+  scale: 1.15;
+  transform-origin: 50% 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 28px;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: rgba(20, 14, 11, 0.55);
+  border-radius: 12px;
+  animation: sombra-pasa 1.5s ease-in-out both;
+}
+
+.mesa__sombra span {
+  font-family: var(--letra-grito);
+  font-size: 30px;
+  color: var(--gualda);
+  text-shadow: 3px 3px 0 var(--tinta);
+}
+
+@keyframes sombra-pasa {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesa__sombra {
+    animation: none;
+  }
+}
+
 /* ——— ≡: la mano entera ——— */
 
 .mesa__historial {

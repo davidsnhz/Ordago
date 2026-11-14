@@ -29,6 +29,8 @@ export interface Modificador {
   ajustarDeje?(piedras: number, ganador: Lado, ordago: boolean, estado: Readonly<EstadoDuelo>): number;
   /** Cambia los cobros del recuento antes de apuntarlos (p. ej. la Penitencia de Don Francisco). */
   ajustarCobros?(cobros: Cobro[], estado: Readonly<EstadoDuelo>, ganadores: CobrosDeLaMano['ganadores']): Cobro[];
+  /** El lance en que se decide un órdago querido, partiendo del lance en que se echó (el Afilador). */
+  lanceDelOrdago?(lance: Lance, lanzador: Lado, estado: Readonly<EstadoDuelo>): Lance;
 }
 
 export function piedrasIniciales(modificadores: readonly Modificador[], lado: Lado): number {
@@ -66,4 +68,8 @@ export function ajustarCobros(
   ganadores: CobrosDeLaMano['ganadores'],
 ): Cobro[] {
   return modificadores.reduce((lista, m) => m.ajustarCobros?.(lista, estado, ganadores) ?? lista, cobros);
+}
+
+export function lanceDelOrdago(modificadores: readonly Modificador[], lance: Lance, lanzador: Lado, estado: Readonly<EstadoDuelo>): Lance {
+  return modificadores.reduce((actual, m) => m.lanceDelOrdago?.(actual, lanzador, estado) ?? actual, lance);
 }

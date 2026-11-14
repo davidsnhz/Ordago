@@ -1,4 +1,4 @@
-import { COMPANEROS } from '../../../datos/companeros';
+import { COMPANEROS, type IdCompanero } from '../../../datos/companeros';
 import { ARENAS, GIRA, piedrasDeFiesta } from '../../../datos/gira';
 import type { IdObjeto } from '../../../datos/objetos';
 import {
@@ -12,7 +12,7 @@ import {
 } from '../../../estado/gira';
 import { ES } from '../../../textos/es';
 import { BotonApuesta } from '../../componentes/piezas';
-import { Hud, nombreCorto } from './Piezas';
+import { Desbloqueados, Hud, nombreCorto } from './Piezas';
 
 const G = ES.gira;
 const P = G.plaza;
@@ -215,7 +215,19 @@ export function PremioDelJefe({ gira, onElegir }: { gira: Gira; onElegir: (p: Pr
 }
 
 /** El final de la gira: superada la última arena hecha o sin Honra. */
-export function FinDeGira({ gira, victoria, onOtra, onPortada }: { gira: Gira; victoria: boolean; onOtra: () => void; onPortada: () => void }) {
+export function FinDeGira({
+  gira,
+  victoria,
+  nuevos,
+  onOtra,
+  onPortada,
+}: {
+  gira: Gira;
+  victoria: boolean;
+  nuevos?: readonly IdCompanero[];
+  onOtra: () => void;
+  onPortada: () => void;
+}) {
   const F = G.fin;
   const arena = ES.arenas[ARENAS[gira.arena]!.id].nombre;
   const siguiente = ARENAS[gira.arena + 1];
@@ -226,6 +238,7 @@ export function FinDeGira({ gira, victoria, onOtra, onPortada }: { gira: Gira; v
         <p>{victoria ? F.victoriaTexto(siguiente ? ES.arenas[siguiente.id].nombre : '') : F.derrotaTexto}</p>
         <p className="suceso__grande">{F.duelos(gira.cuenta.ganados, gira.cuenta.duelos)}</p>
         <p>{F.reales(gira.cuenta.reales)}</p>
+        <Desbloqueados ids={nuevos} />
         <BotonApuesta variante="gualda" onClick={onOtra} autoFocus>
           {F.otra}
         </BotonApuesta>

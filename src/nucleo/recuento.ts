@@ -20,9 +20,11 @@ export interface LanceJugado {
   envite: EstadoEnvite | null;
   /** Envite querido que se retiró por un trato: sus piedras se reparten. */
   trato?: boolean;
+  /** Órdago querido que se decidió en otro lance (el Afilador). */
+  ordagoA?: Lance;
 }
 
-export type ConceptoCobro = 'enPaso' | 'envite' | 'pares' | 'juego' | 'punto' | 'trato' | 'penitencia';
+export type ConceptoCobro = 'enPaso' | 'envite' | 'pares' | 'juego' | 'punto' | 'trato' | 'penitencia' | 'veterano';
 
 export interface Cobro {
   lance: Lance;

@@ -463,11 +463,20 @@
   top: 22px;
 }
 
-.elegir__lista {
+/* Con los once compañeros no cabe todo: la lista se desliza entre la cabecera y el botón. */
+.elegir__desliza {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 140px;
+  left: 0;
+  right: 0;
+  top: 128px;
+  bottom: 86px;
+  padding: 6px 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.elegir__lista {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -495,9 +504,12 @@
 
 .compa-carta .marcador {
   flex: none;
-  width: 96px;
-  height: 120px;
+  width: 72px;
+  height: 92px;
   border-radius: 8px;
+  /* Para que quepa «RECAUDADORA». */
+  font-size: 8px;
+  letter-spacing: 0;
 }
 
 .compa-carta__nombre {
@@ -524,25 +536,32 @@
 }
 
 .cerrados {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 476px;
+  margin-top: 18px;
   padding: 10px 12px;
 }
 
-.cerrados__rejilla {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  margin-top: 8px;
+.cerrados__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.cerrados__rejilla span {
+.cerrados__uno {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cerrados__interrogacion {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 1;
+  width: 40px;
+  height: 40px;
   font-family: var(--letra-grito);
   font-size: 20px;
   color: var(--tachado);
@@ -550,10 +569,66 @@
   border-radius: 50%;
 }
 
-.cerrados__pista {
-  margin-top: 8px;
-  font-style: italic;
+.cerrados__nombre {
+  display: block;
+  font-family: var(--letra-rotulo);
+  font-weight: bold;
   font-size: 15px;
+}
+
+.cerrados__como {
+  display: block;
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* Al acabar un duelo o una arena: el compañero que se acaba de conseguir. */
+.desbloqueo {
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: 10px;
+  box-shadow: var(--sombra-dura);
+}
+
+.desbloqueo__titulo {
+  font-family: var(--letra-boton);
+  font-size: 18px;
+  color: var(--almagre);
+}
+
+.desbloqueo__uno {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.desbloqueo__uno .marcador {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  font-size: 8px;
+}
+
+.desbloqueo__uno b {
+  display: block;
+  font-family: var(--letra-rotulo);
+  font-size: 15px;
+}
+
+.desbloqueo__uno i,
+.desbloqueo__nota {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.desbloqueo__nota {
+  margin-top: 6px;
+  font-style: italic;
 }
 
 /* ——— El mapa (A1): cada arena es un tramo del camino ——— */

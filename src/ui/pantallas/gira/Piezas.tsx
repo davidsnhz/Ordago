@@ -1,3 +1,4 @@
+import type { IdCompanero } from '../../../datos/companeros';
 import type { Gira } from '../../../estado/gira';
 import { ES } from '../../../textos/es';
 import { rutaArte } from '../../arte';
@@ -49,6 +50,27 @@ export function Hud({ gira }: { gira: Gira }) {
           <b>{companero.nombre}</b>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Los compañeros que se acaban de desbloquear: al acabar un duelo, una arena o la gira. */
+export function Desbloqueados({ ids }: { ids: readonly IdCompanero[] | undefined }) {
+  if (!ids || ids.length === 0) return null;
+  const D = ES.desbloqueo;
+  return (
+    <div className="desbloqueo" role="status">
+      <div className="desbloqueo__titulo">{D.titulo(ids.length)}</div>
+      {ids.map((id) => (
+        <div key={id} className="desbloqueo__uno">
+          <span className="marcador marcador--redondo">{nombreCorto(ES.companeros[id].nombre)}</span>
+          <span>
+            <b>{ES.companeros[id].nombre}</b>
+            <i>{ES.companeros[id].pasiva}</i>
+          </span>
+        </div>
+      ))}
+      <div className="desbloqueo__nota">{D.nota}</div>
     </div>
   );
 }

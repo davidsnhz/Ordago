@@ -12,7 +12,8 @@ export type MotivoFin = 'piedras' | 'ordago';
  * Ojo: algunos eventos llevan las cartas de los dos; la IA no debe leerlas.
  */
 export type EventoDuelo =
-  | { tipo: 'reparto'; numeroMano: number; quienEsMano: Lado; cartas: PorLado<Carta[]> }
+  /** `repetido`: se vuelve a repartir la misma mano (la seña del Monaguillo). */
+  | { tipo: 'reparto'; numeroMano: number; quienEsMano: Lado; cartas: PorLado<Carta[]>; repetido?: true }
   | { tipo: 'mus'; lado: Lado; quiereMus: boolean }
   | { tipo: 'descarte'; lado: Lado; descartadas: Carta[]; robadas: Carta[] }
   | { tipo: 'rebarajado'; cartas: number }
@@ -21,7 +22,8 @@ export type EventoDuelo =
   | { tipo: 'envite'; lance: Lance; lado: Lado; accion: AccionEnvite }
   | { tipo: 'deje'; lance: Lance; lado: Lado; piedras: number; marcador: PorLado<number> }
   | { tipo: 'finLance'; lance: Lance; modo: ModoLance; resultado: ResultadoEnvite | null }
-  | { tipo: 'ordago'; lance: Lance; lanzador: Lado; ganador: Lado; cartas: PorLado<Carta[]> }
+  /** `lance`: en el que se decide; `cantado`, el lance en que se echó, si el Afilador lo ha cambiado. */
+  | { tipo: 'ordago'; lance: Lance; lanzador: Lado; ganador: Lado; cartas: PorLado<Carta[]>; cantado?: Lance }
   | {
       tipo: 'recuento';
       cobros: Cobro[];
@@ -35,5 +37,10 @@ export type EventoDuelo =
   | { tipo: 'tratoResuelto'; lado: Lado; acepta: boolean }
   /** Cambio secreto de una carta (regla especial). Lleva las cartas: no se enseña al jugador. */
   | { tipo: 'cartaCambiada'; lado: Lado; sale: Carta; entra: Carta }
+  /**
+   * Se pilla una trampa (el cambio de carta del Tahúr o de Don Rodrigo): la mano se acaba, nadie
+   * cobra nada de ella y `cobra` se lleva `piedras`. `tramposo` es quien hizo la trampa.
+   */
+  | { tipo: 'manoAnulada'; tramposo: Lado; cobra: Lado; piedras: number; marcador: PorLado<number> }
   | { tipo: 'finMano'; numeroMano: number; marcador: PorLado<number> }
   | { tipo: 'finDuelo'; ganador: Lado; motivo: MotivoFin; marcador: PorLado<number> };

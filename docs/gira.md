@@ -1,6 +1,6 @@
 # Órdago — La gira
 
-4 de noviembre de 2026 · @david · *versión 13: el bar, ya en el juego, con ocho objetos nuevos en la taberna*
+14 de noviembre de 2026 · @david · *versión 14: los once compañeros, ya en el juego, con sus desbloqueos*
 
 > **Para qué sirve este documento.** Es el catálogo de ideas de la gira: las arenas, quién juega en cada nivel, las paradas, los objetos y los compañeros. Está hecho para cambiarlo: quita, añade o retoca lo que quieras. Las reglas de fondo (las apuestas, los tics, la Cara, la IA) están en el [documento de diseño](diseno-juego.md); aquí va el contenido.
 >
@@ -448,6 +448,7 @@ No se venden en la taberna: solo los da el jefe al ganarle, y solo si lo eliges 
 - **Empiezas la gira eligiendo uno** de entre los que tienes desbloqueados.
 - **En la taberna se compran y se cambian.** A veces hay uno a la venta. Si lo compras, el tuyo se despide y te deja la mitad de lo que costó. Ganar a un jefe también puede darte uno nuevo, si eliges ese premio.
 - **Cada uno tiene una pasiva** (siempre activa) **y una seña** (una habilidad que se usa pocas veces por duelo).
+- **[nuevo] Los once están ya en el juego** (14 de noviembre de 2026). Al principio solo tienes al Lazarillo y a la Recaudadora; los otros nueve se desbloquean jugando y **se quedan para todas las giras**, como la Libreta.
 
 | Compañero | Pasiva | Seña (usos por duelo) | Estilo | Cómo se desbloquea | Precio |
 | --- | --- | --- | --- | --- | --- |
@@ -457,11 +458,37 @@ No se venden en la taberna: solo los da el jefe al ganarle, y solo si lo eliges 
 | El Jubilado (antes, el Abuelo) | Los faroles pillados te quitan la mitad de Cara | «Ya me lo sé»: te dice si el rival lleva juego o no (1) | Farolear sin miedo | Llegar a la Montaña Palentina | 10 |
 | **[cambiado]** La Moza (antes, la Moza del Molino) | Empiezas cada duelo con 2 piedras | Distrae al rival: no hace tics durante una mano, pero tampoco te lee a ti (2) | Agresivo y rápido | Ganar un duelo sin perder ningún lance | 10 |
 | **[cambiado]** El Monaguillo (antes, el Sacristán) | Ves cuándo el rival va a farolear (el retrato se oscurece un instante), con un 60 % de acierto | Repites el reparto de una mano (1) | Defensivo | Ganar a Don Francisco | 12 |
-| El Veterano | Tus envites aceptados y ganados dan +1 piedra | «Órdago a la grande»: si llevas dos reyes (cualesquiera: los treses son reyes), tu órdago a la Grande no se puede rechazar (1) | Golpes grandes | Ganar 10 órdagos en total | 14 |
+| **[cambiado]** El Veterano | Tus envites aceptados y ganados dan +1 piedra | «A la Grande, y sin rechistar»: si llevas dos reyes (cualesquiera: los treses son reyes), envidas 3 a la Grande y el rival no puede ni rechazarlo ni subirlo (1). Antes era un órdago, pero ganaba 8 de cada 10 duelos | Golpes grandes | Ganar 10 órdagos en total | 14 |
 | **[cambiado]** El Afilador (antes, el Forastero) | La Cara nunca baja de 30 | Cambia el lance en el que se juega el órdago después de que el rival lo acepte (1) | Caos | Completar una gira | 15 |
 | **[cambiado]** La Maruja (antes, la Cotilla) | Al empezar cada duelo te cuenta un tic del rival y te lo apunta en la Libreta | «¿Te has enterado?»: le cuenta al rival un chisme falso sobre ti y se olvida de tus faroles de este duelo (1) | Lectura y faroleo | Apuntar 10 tics en la Libreta | 10 |
 | **[cambiado]** El Militar (antes, el Alguacil) | Delante de él no hay trampas: si Don Rodrigo cambia una carta, le pillas siempre (+5 piedras) | «¡Alto ahí!»: en esta mano el rival no puede subir ni tirar órdago (1) | Control del rival | Ganar a Aurelio sin aceptarle ningún trato | 12 |
 | El Dulzainero | Tus órdagos van con redoble: el rival les tiene más miedo (Miedo al órdago +2) | «Una jota»: en esta mano, los tics del rival salen siempre que tienen motivo (2) | Presión y órdagos | Ganar 3 órdagos en una misma gira | 11 |
+
+**[nuevo] Cómo ha quedado cada uno en el juego** (lo que la tabla no decía y hubo que concretar):
+
+- **El Tahúr.** Su seña se usa antes de la Grande, mientras se habla de mus o se descarta: tocas la carta que quieres cambiar. Entra un rey de verdad si queda alguno en el mazo, y si no, un tres. *Ejemplo: llevas 7, 3, 3 y caballo; tocas el 7 y te entra el rey de oros.* Que te pillen depende del Ojo del rival: un 8 % por cada punto. Miguel (Ojo 1) te pilla 1 de cada 12 veces; Chema (Ojo 3), 1 de cada 4; Don Rodrigo (Ojo 9), 7 de cada 10.
+- **El Jubilado.** Un farol pillado te quita 6 de Cara en vez de 12. Se desbloquea al ganar a Manolo, que es llegar a la Montaña Palentina aunque la arena aún no esté hecha.
+- **La Moza.** Su seña vale para la mano que se juega o, entre dos manos, para la siguiente. En esa mano el rival no hace ningún tic, y a cambio juega como si tu Cara fuera normal y no te hubiera pillado nunca. Sale el letrero *DISTRAÍDO* junto a su retrato. Para desbloquearla hay que ganar un duelo sin que el rival cobre ni un lance: en la práctica, ganar por órdago muy pronto.
+- **El Monaguillo.** La sombra (*¿FAROL?* sobre el retrato) solo puede salir cuando el rival habla primero en un lance. Acierta 6 de cada 10. Su seña se usa antes del primer mus: cartas nuevas para los dos, en la misma mano.
+- **El Veterano.** La piedra de más se cobra en el recuento, detrás del envite (*«El Veterano +1»*). Su seña echa el envite en el acto (3 piedras, o 3 más si el rival ya había envidado): tiene que tocarte hablar en la Grande y llevar dos reyes. *Ejemplo: llevas rey, tres, 5 y 4; pulsas la seña, el rival tiene que querer y, si ganas la Grande, cobras 3 del envite y 1 más por el Veterano.*
+- **El Afilador.** Cuando el rival te quiere un órdago, la mesa se para antes de enseñar las cartas y eliges: como estaba, a la Chica, a Pares o al Juego (al Punto, si nadie lleva juego). *Ejemplo: echas órdago a la Grande con 7, 3, 3 y caballo, y Miguel te lo quiere con dos caballos y un rey; lo llevas a Pares y ganas con tu pareja de treses.* Si lo dejas como estaba, la seña no se gasta. Tu Cara no baja de 30; si ya empezaste el duelo por debajo, no baja de donde estaba.
+- **La Maruja.** Antes de cada duelo te apunta el tic que menos conoces de ese rival: lo sube a «sé qué significa» y, si ya lo sabías, a «sé cuánto acierta». Su seña solo se puede usar si el rival te ha pillado algún farol en ese duelo (o si Don Francisco te ha puesto penitencia): lo olvida todo. Para desbloquearla, 10 tics distintos apuntados, de los rivales que sean.
+- **El Militar.** Cuando Don Rodrigo cambia la carta, la mano se anula y te llevas 5 piedras. Su pasiva solo sirve contra él, que todavía no sale en la gira (sí en el duelo suelto); su seña sirve contra todos.
+- **El Dulzainero.** El rival quiere tus órdagos como si tuviera 2 puntos más de Miedo al órdago (con tope en 10). Su jota vale para la mano que se juega o, entre dos manos, para la siguiente.
+- **Dónde cuentan los desbloqueos.** En la gira y en el duelo suelto, salvo los que son de la gira (los 3 órdagos en una misma gira, llegar a la Montaña y completarla). Al Monaguillo, por ahora, solo se llega en el duelo suelto, porque Don Francisco aún no sale en la gira.
+- **Cuando consigues uno**, sale *¡Compañero nuevo!* al acabar el duelo (o la gira). Ya puedes llevarlo desde la gira siguiente, y en la que estás puede salir en la taberna o de premio de un jefe.
+- **Al elegir compañero** ves arriba los que tienes y abajo los que te faltan, cada uno con lo que hay que hacer para conseguirlo.
+
+**[nuevo] Lo que vale cada uno, medido.** Duelos de cada cien que se ganan de más con él, contra los ocho rivales de la facultad y el bar, a las piedras de su nivel. Juega un jugador «sensato», que decide por sus cartas y no lee al rival; con 100 duelos por rival el margen es de unos 3 puntos.
+
+| Compañero | Gana de más | Cómo se midió |
+| --- | --- | --- |
+| El Veterano | +9,5 | Usando la seña en cuanto lleva dos reyes. Sin la seña, +5,8 |
+| La Moza | +4 a +8 | Con la seña en las dos primeras manos. Solo las 2 piedras, +2 a +3 |
+| El Monaguillo | +4 a +8 | Repitiendo el reparto si la mano es floja. La sombra no se mide |
+| El Tahúr | +3,8 | Cambiando carta en cuanto puede (antes del ajuste, +9,5) |
+| El Afilador | +2 a +3 | Llevando el órdago a su mejor lance |
+| El Jubilado, la Maruja, el Militar y el Dulzainero | alrededor de 0 | Su gracia es leer al rival, farolear o tirar órdagos, y eso el jugador sensato no lo hace: hay que verlo jugando |
 
 **Lo que he cambiado en los compañeros** por las arenas nuevas:
 - **El Abuelo pasa a llamarse el Jubilado**, para que no se confunda con el abuelo Pepe, el jefe de la familia. Hace lo mismo.
@@ -523,3 +550,4 @@ Para que lo vayas planeando. **[cambiado]** Cómo se hace cada personaje, paso a
 - **Versión 11 (24 de octubre de 2026).** Lucía, la de primero, deja su sitio a **Miguel, el novato**, que juega igual que ella. Lo dibujó David (cinco imágenes: reposo, su tic y tres caras) y ya sale en el juego. Su tic es limpiarse los mocos con un pañuelo, sonriendo: significa lo mismo que el boli de Lucía, que lleva pares o mejor. **Rubén** también tiene ya dibujo (siete imágenes): su tic del 31 pasa de ajustarse la gorra a levantar el pulgar, que significa lo mismo. Y **Dani** (seis imágenes), con los tics de siempre: la bandurria y las cintas. La facultad ya está dibujada entera.
 - **Versión 12 (4 de noviembre de 2026).** Lo que pidió David después de jugar: la partida en la calle y «Rubén le avisa», ya programados, y una arena menos corta. Cada nivel se juega ahora a más piedras que el anterior (25, 30, 35, 40), como las ciegas de Balatro, y la fiesta patronal se ajusta a eso (la cuarta parte de las piedras del duelo).
 - **Versión 13 (4 de noviembre de 2026).** El bar, entero en el juego: Toño, Agustín, Aurelio y Manolo, con «Una caña más» y «Aurelio le invita», y la Jarra de Manolo de premio. Después del premio del jefe hay una parada antes de la siguiente arena. La taberna añade ocho objetos desde el bar.
+- **Versión 14 (14 de noviembre de 2026).** Los once compañeros, en el juego: los nueve que faltaban (el Tahúr, el Jubilado, la Moza, el Monaguillo, el Veterano, el Afilador, la Maruja, el Militar y el Dulzainero) con su pasiva y su seña, y los desbloqueos, que se guardan de una gira a otra. La pantalla de elegir compañero enseña los que faltan y cómo se consiguen; al conseguir uno se avisa. En la taberna y de premio sale cualquiera de los que tienes. Medidos con simulaciones: la seña del Veterano pasa de órdago obligado a un envite de 3 que no se puede rechazar, y al Tahúr le pillan más (8 % por punto de Ojo).

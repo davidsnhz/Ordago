@@ -1,4 +1,4 @@
-import { ORDEN_RIVALES, RIVALES, ticVigente, type IdRival } from '../datos/rivales';
+import { ORDEN_RIVALES, RIVALES, ticsActivos, ticVigente, type IdRival } from '../datos/rivales';
 import { ES } from '../textos/es';
 import { almacenDelNavegador, cargarConVersion, guardarConVersion, type Almacen } from './guardado';
 import type { TicObservado } from './partida';
@@ -66,6 +66,32 @@ export function apuntar(
     if (nivel > (antes.get(tic) ?? 0)) cambios.push({ rival, tic, nivel });
   }
   return { libreta: { rivales: { ...libreta.rivales, [rival]: notas } }, cambios };
+}
+
+/**
+ * La Maruja, al empezar un duelo: te cuenta el tic del rival que menos conoces y te lo apunta.
+ * Si no lo tenías, o solo el gesto, pasa a «qué puede querer decir»; si ya lo sabías, a «lo que
+ * significa y cuánto acierta». Lo que apunta va con la fiabilidad del tic, como si lo hubieras
+ * visto tú. `tic`: el que te ha contado, o `null` si de este rival ya lo sabes todo.
+ */
+export function chismeDeLaMaruja(libreta: Libreta, rival: IdRival): { libreta: Libreta; tic: string | null; cambios: CambioNota[] } {
+  const notas = libreta.rivales[rival] ?? {};
+  const candidatos = ticsActivos(RIVALES[rival], 0)
+    .map((tic) => ({ tic, nivel: nivelDe(notas[ticVigente(rival, tic.id)]) }))
+    .filter((c) => c.nivel < 3);
+  if (candidatos.length === 0) return { libreta, tic: null, cambios: [] };
+  const elegido = candidatos.reduce((menor, c) => (c.nivel < menor.nivel ? c : menor));
+  const id = ticVigente(rival, elegido.tic.id);
+  const nota = notas[id] ?? { vistos: 0, aciertos: 0 };
+  const hasta = elegido.nivel < 2 ? UMBRALES[1] : UMBRALES[2];
+  const faltan = Math.max(0, hasta - nota.vistos);
+  const fiabilidad = elegido.tic.disparador === 'ninguno' ? 0 : elegido.tic.fiabilidad;
+  const nueva = { vistos: nota.vistos + faltan, aciertos: nota.aciertos + Math.round(faltan * fiabilidad) };
+  return {
+    libreta: { rivales: { ...libreta.rivales, [rival]: { ...notas, [id]: nueva } } },
+    tic: id,
+    cambios: [{ rival, tic: id, nivel: nivelDe(nueva) }],
+  };
 }
 
 const mayuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { COMPANEROS } from '../../datos/companeros';
+import { COMPANEROS, type IdCompanero } from '../../datos/companeros';
 import { esDeUnUso, vaSiemprePuesto, type IdObjeto } from '../../datos/objetos';
 import { animoDe, estaAchispado, ORDEN_RIVALES, RIVALES, type IdRival } from '../../datos/rivales';
 import type { Bolsa } from '../../estado/gira';
@@ -7,6 +7,7 @@ import {
   cartasDelRivalALaVista,
   puedeUsarObjeto,
   puedeUsarSena,
+  resolverOrdago,
   senasQueQuedan,
   usarObjeto,
   usarSena,
@@ -18,7 +19,7 @@ import { idCarta, type Carta } from '../../nucleo/carta';
 import type { Lado } from '../../nucleo/comun';
 import { accionesValidas, type AccionDuelo, type EstadoDuelo, type OpcionDuelo } from '../../nucleo/duelo';
 import { calcularFuerza } from '../../nucleo/ia/fuerza';
-import { LANCES } from '../../nucleo/lances';
+import { LANCES, type Lance } from '../../nucleo/lances';
 import { cartaCorta, ES, type TextosRival } from '../../textos/es';
 import { BotonOrdago } from '../componentes/BotonOrdago';
 import { Escenario } from '../componentes/Escenario';
@@ -39,6 +40,7 @@ import {
 import { BotonApuesta, CartaVista, clases } from '../componentes/piezas';
 import { Retrato } from '../componentes/Retrato';
 import { AyudaCara, Cabecera } from './Cabecera';
+import { Desbloqueados } from './gira/Piezas';
 import './mesa.css';
 
 const M = ES.mesa;
@@ -82,7 +84,7 @@ const POSES_DE_PRUEBA: (string | null)[] = [null, 'crecido', 'arrugado', 'achisp
 /** La mesa: un duelo contra un rival, en vertical. */
 export function Mesa({ modo }: { modo: ModoMesa }) {
   const enGira = modo.tipo === 'gira';
-  const { estado, jugar, aplicar, nuevoDuelo, cambiarCara, ensayarTics, setPausa, rivalPiensa } = useDuelo(
+  const { estado, jugar, aplicar, nuevoDuelo, cambiarCara, ensayarTics, setPausa, rivalPiensa, nuevos } = useDuelo(
     modo.tipo === 'gira' ? { inicio: modo.inicio, alGuardar: modo.alGuardar } : { inicio: () => empezarSuelto(modo.rival) },
   );
   const pruebas = useModoPruebas();
@@ -95,8 +97,11 @@ export function Mesa({ modo }: { modo: ModoMesa }) {
   const [ayudaCara, setAyudaCara] = useState(false);
   const [bolsaAbierta, setBolsaAbierta] = useState(false);
   const [historial, setHistorial] = useState(false);
-  useEffect(() => setPausa(ayudaCara || bolsaAbierta || historial), [ayudaCara, bolsaAbierta, historial, setPausa]);
+  // La seña del Tahúr: se elige la carta que cambias tocándola en tu mano.
+  const [eligiendoTahur, setEligiendoTahur] = useState(false);
   const { partida } = estado;
+  const tahurActivo = eligiendoTahur && puedeUsarSena(partida);
+  useEffect(() => setPausa(ayudaCara || bolsaAbierta || historial || tahurActivo), [ayudaCara, bolsaAbierta, historial, tahurActivo, setPausa]);
   const aLaVista = cartasDelRivalALaVista(partida);
   const duelo = partida.duelo;
   const textos = textosDe(partida);
@@ -177,6 +182,12 @@ export function Mesa({ modo }: { modo: ModoMesa }) {
           </div>
         )}
 
+        {/* El Monaguillo: al rival se le oscurece la cara un instante. Detrás de la madera. */}
+        {estado.sombra && (
+          <div key={estado.sombra} className="mesa__sombra" aria-hidden="true">
+            <span>{G.sombra}</span>
+          </div>
+        )}
         <Bocadillo acta={estado.acta} piensa={rivalPiensa} />
         <Avisos acta={estado.acta} />
 
@@ -197,9 +208,13 @@ export function Mesa({ modo }: { modo: ModoMesa }) {
           cartas={duelo.cartas.jugador}
           numeroMano={duelo.numeroMano}
           abanico={ABANICO}
-          seleccionables={descartando}
-          seleccion={seleccion}
-          onAlternar={alternarCarta}
+          seleccionables={descartando || tahurActivo}
+          seleccion={tahurActivo ? [] : seleccion}
+          onAlternar={(carta) => {
+            if (!tahurActivo) return alternarCarta(carta);
+            setEligiendoTahur(false);
+            aplicar((p) => usarSena(p, { carta }));
+          }}
           disposicion={DISPOSICION_NUEVA}
         />
         <BotonHistorial onAbrir={() => setHistorial(true)} />
@@ -214,6 +229,14 @@ export function Mesa({ modo }: { modo: ModoMesa }) {
           onSiguiente={duelo.fase === 'finMano' ? () => jugar({ tipo: 'siguienteMano' }) : null}
         />
         {puedo('trato') && <div className="panel panel--sombra mesa__nota-trato">{M.tratoExplica(textos.nombre)}</div>}
+        {tahurActivo && (
+          <div className="panel panel--sombra mesa__nota-trato mesa__nota-tahur" role="status">
+            <span>{G.tahurElige}</span>
+            <button type="button" className="mesa__boton-pequeno" onClick={() => setEligiendoTahur(false)}>
+              {M.cancelar}
+            </button>
+          </div>
+        )}
         <SellosPorLado sellos={vivo.sellos} nombre={textos.nombre} retiroDe={retiroDelSello} />
 
         {depuracion && <PanelDepuracion estado={estado} textos={textos} onCara={cambiarCara} />}
@@ -224,7 +247,11 @@ export function Mesa({ modo }: { modo: ModoMesa }) {
           onOtroDuelo={elegirRival}
           alAcabar={modo.tipo === 'gira' ? () => modo.onTerminar(partida) : null}
           onSalir={modo.onSalir}
+          nuevos={nuevos}
         />
+        {partida.extras.ordagoEnVilo && duelo.lanceActual && (
+          <PanelAfilador cantado={duelo.lanceActual} onElegir={(lance) => aplicar((p) => resolverOrdago(p, lance))} />
+        )}
         {modo.tipo === 'gira' && modo.bolsa && bolsaAbierta && (
           <PanelBolsa
             partida={partida}
@@ -237,8 +264,10 @@ export function Mesa({ modo }: { modo: ModoMesa }) {
             }}
             onSena={() => {
               if (!puedeUsarSena(partida)) return;
-              aplicar(usarSena);
               setBolsaAbierta(false);
+              // El Tahúr necesita que toques la carta que cambias.
+              if (partida.extras.companero === 'tahur') setEligiendoTahur(true);
+              else aplicar((p) => usarSena(p));
             }}
             onCerrar={() => setBolsaAbierta(false)}
           />
@@ -270,6 +299,7 @@ function EstadoDelRival({ partida }: { partida: Partida }) {
     animo === 'crecido' ? { texto: M.crecido, ayuda: M.ayudaCrecido(Boolean(perfil.seVieneArriba)) } : null,
     animo === 'arrugado' ? { texto: M.arrugado, ayuda: M.ayudaArrugado } : null,
     duelo.fase !== 'finDuelo' && estaAchispado(perfil, duelo.numeroMano, Boolean(partida.extras.aviso)) ? { texto: M.achispado, ayuda: M.ayudaAchispado } : null,
+    duelo.fase !== 'finDuelo' && partida.extras.mozaMano === duelo.numeroMano ? { texto: M.distraido, ayuda: M.ayudaDistraido } : null,
   ].filter((e) => e !== null);
   if (estados.length === 0) return null;
   return (
@@ -481,6 +511,7 @@ function PanelFinal({
   onOtroDuelo,
   alAcabar,
   onSalir,
+  nuevos,
 }: {
   duelo: EstadoDuelo;
   textos: TextosRival;
@@ -489,6 +520,8 @@ function PanelFinal({
   /** En la gira: al acabar el duelo se sigue con la gira (en vez de revancha). */
   alAcabar: (() => void) | null;
   onSalir: () => void;
+  /** Duelo suelto: compañeros que se acaban de desbloquear. */
+  nuevos: readonly IdCompanero[];
 }) {
   // El recuento de cada mano se hace sobre la mesa; el panel solo sale al acabar el duelo.
   if (duelo.fase !== 'finDuelo') return null;
@@ -505,7 +538,7 @@ function PanelFinal({
       <div className={clases('panel panel--sombra final', porOrdago && 'final--ordago')} role="dialog" aria-modal="true">
         {porOrdago ? (
           <>
-            <div className="final__titulo">{M.ordagoA(ES.alLance[ultimo.lance])}</div>
+            <div className="final__titulo">{M.ordagoA(ES.alLance[ultimo.ordagoA ?? ultimo.lance])}</div>
             <div className="rotulo">{M.tiraOrdago(resultado.lanzador === 'jugador' ? null : textos.nombre)}</div>
             <ManosVistas duelo={duelo} nombre={nombre} />
           </>
@@ -539,6 +572,7 @@ function PanelFinal({
             <span className="final__motivo">{duelo.motivoFin === 'ordago' ? M.porOrdago : duelo.reglas.unaSolaMano ? M.aUnaMano : M.aPiedras}</span>
           </div>
         )}
+        {!alAcabar && <Desbloqueados ids={nuevos} />}
         {alAcabar ? (
           <BotonApuesta variante="gualda" className="final__boton" onClick={alAcabar} autoFocus>
             {ES.gira.finDuelo}
@@ -607,6 +641,7 @@ function PanelBolsa({
             <div className="bolsa__texto">
               <b>{G.bolsa.senaDe(ES.companeros[companero].nombre, senasQueQuedan(partida), COMPANEROS[companero].senas)}</b>
               <i>{ES.companeros[companero].sena}</i>
+              <small className="bolsa__cuando">{ES.companeros[companero].cuando}</small>
             </div>
             <BotonApuesta variante="gualda" className="bolsa__boton" disabled={!puedeUsarSena(partida)} onClick={onSena}>
               {G.bolsa.sena}
@@ -633,6 +668,34 @@ function PanelBolsa({
           );
         })}
         {cosas.length === 0 && <p className="bolsa__vacia">{G.bolsa.vacia}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** Lances a los que el Afilador puede llevar el órdago (el Juego, al Punto si nadie lleva juego). */
+const LANCES_DEL_AFILADOR: Lance[] = ['grande', 'chica', 'pares', 'juego'];
+
+/** El Afilador: el rival te ha querido el órdago; antes de ver las cartas, eliges a qué lance se juega. */
+function PanelAfilador({ cantado, onElegir }: { cantado: Lance; onElegir: (lance: Lance | null) => void }) {
+  const A = G.afilador;
+  const nombre = (lance: Lance) => (lance === 'juego' ? A.juegoOPunto : ES.alLance[lance]);
+  const esElCantado = (lance: Lance) => lance === cantado || (lance === 'juego' && cantado === 'punto');
+  return (
+    <div className="mesa__velo mesa__velo--encima">
+      <div className="panel panel--sombra final final--ordago" role="dialog" aria-modal="true" aria-label={A.titulo}>
+        <div className="final__titulo">{A.titulo}</div>
+        <div className="final__motivo">{A.texto(ES.alLance[cantado])}</div>
+        <div className="afilador__lances">
+          <BotonApuesta variante="gualda" onClick={() => onElegir(null)} autoFocus>
+            {A.igual(ES.alLance[cantado])}
+          </BotonApuesta>
+          {LANCES_DEL_AFILADOR.filter((l) => !esElCantado(l)).map((lance) => (
+            <BotonApuesta key={lance} onClick={() => onElegir(lance)}>
+              {A.cambiar(nombre(lance))}
+            </BotonApuesta>
+          ))}
+        </div>
       </div>
     </div>
   );

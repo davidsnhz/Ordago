@@ -47,6 +47,8 @@ export interface EstadoMesa {
   avisoCara: { delta: number; motivos: string[]; clave: number } | null;
   /** Cara a 0: se te acaba de notar el tic. */
   seTeNota: number | null;
+  /** El Monaguillo: al rival se le acaba de oscurecer la cara (¿farol?). Las mesas de antes no lo traen. */
+  sombra?: number | null;
   /** Cara que acaba de poner el rival; `final` si se queda así porque se ha acabado el duelo. */
   reaccion: { tipo: ReaccionRival; final: boolean; clave: number } | null;
   /** Lo que se ve y se oye por la última acción (mesa viva); `claveEfectos` cambia con cada tanda. */
@@ -74,6 +76,7 @@ export function mesaInicial(partida: Partida): EstadoMesa {
     decision: null,
     avisoCara: null,
     seTeNota: null,
+    sombra: null,
     reaccion: null,
     efectos: [],
     claveEfectos: 0,
@@ -112,6 +115,7 @@ export function ultimoDelRival(acta: LineaActa[]): number {
 export function aplicarNovedades(previo: EstadoMesa, { partida, novedades }: ResultadoPartida): EstadoMesa {
   const textos = textosDe(partida);
   let { frases, avisoCara, seTeNota, claveAviso } = previo;
+  let sombra = previo.sombra ?? null;
   let acta = [...previo.acta];
   const frase = (tipo: FrasesEnLista) => {
     const lista = textos.frases[tipo];
@@ -174,6 +178,12 @@ export function aplicarNovedades(previo: EstadoMesa, { partida, novedades }: Res
           else dice('rival', M.narra.sinTrato(textos.nombre), textos.frases.tratoRechazado);
         }
         break;
+      case 'manoAnulada': {
+        // Se ha pillado una trampa: el Tahúr (tuya) o Don Rodrigo delante del Militar (suya).
+        const N = ES.gira.narra;
+        avisa(evento.tramposo === 'jugador' ? N.tahurPillado(textos.nombre, evento.piedras) : N.militarPilla(textos.nombre, evento.piedras));
+        break;
+      }
       case 'finDuelo':
         if (evento.ganador === 'rival') dice('rival', M.narra.gana(textos.nombre), textos.frases.gana);
         else dice('rival', M.narra.pierde(textos.nombre), textos.frases.pierde);
@@ -224,6 +234,24 @@ export function aplicarNovedades(previo: EstadoMesa, { partida, novedades }: Res
     if (e.tipo === 'cafePuchero') avisa(N.cafePuchero, 'jugador');
     if (e.tipo === 'invitarRonda') avisa(N.invitarRonda(textos.nombre));
     if (e.tipo === 'pelota') avisa(N.pelota(textos.nombre));
+    if (e.tipo === 'tahur') avisa(N.tahur(nombreCarta(e.sale).toLowerCase(), nombreCarta(e.entra).toLowerCase()), 'jugador');
+    if (e.tipo === 'jubilado') avisa(N.jubilado(textos.nombre, e.tieneJuego));
+    if (e.tipo === 'moza') avisa(N.moza(textos.nombre, e.estaMano));
+    if (e.tipo === 'monaguillo') avisa(N.monaguillo);
+    if (e.tipo === 'veterano') avisa(N.veterano(textos.nombre));
+    if (e.tipo === 'afilador') avisa(N.afilador(ES.alLance[e.lance]));
+    if (e.tipo === 'maruja') avisa(N.maruja(textos.nombre));
+    if (e.tipo === 'militar') avisa(N.militar(textos.nombre));
+    if (e.tipo === 'dulzainero') avisa(N.dulzainero(e.estaMano));
+  }
+  if (novedades.chisme) {
+    const { tic } = novedades.chisme;
+    const N = ES.gira.narra;
+    avisa(tic ? N.chisme(textos.nombre, textos.tics[tic] ?? tic, textos.significadoTics[tic] ?? '') : N.chismeNada(textos.nombre));
+  }
+  if (novedades.sombra) {
+    pasa(ES.gira.narra.sombra(textos.nombre));
+    sombra = ++claveAviso;
   }
   if (novedades.medalla) avisa(ES.gira.narra.medalla);
   if (novedades.seTeNota) {
@@ -249,6 +277,7 @@ export function aplicarNovedades(previo: EstadoMesa, { partida, novedades }: Res
     frases,
     avisoCara,
     seTeNota,
+    sombra,
     claveAviso,
     colaTics: [...previo.colaTics, ...novedades.tics],
     decision: novedades.decision ?? previo.decision,

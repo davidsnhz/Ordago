@@ -70,6 +70,8 @@ export function describirEvento(evento: EventoDuelo, modo: ModoReyes = 8): strin
       return `${quien(evento.lado)} ${evento.acepta ? 'acepta' : 'no acepta'} el trato`;
     case 'cartaCambiada':
       return `${quien(evento.lado)} cambia en secreto ${cartaCorta(evento.sale)} por ${cartaCorta(evento.entra)}`;
+    case 'manoAnulada':
+      return `Pillan a ${quien(evento.tramposo)} haciendo trampa: mano anulada y ${quien(evento.cobra)} se lleva ${evento.piedras} (${marcador(evento.marcador)})`;
     case 'finMano':
       return null;
     case 'finDuelo':

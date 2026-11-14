@@ -5,6 +5,7 @@ import { GIRA } from '../src/datos/gira';
 import { ORDEN_RIVALES } from '../src/datos/rivales';
 import {
   comprar,
+  companerosDisponibles,
   cuentaDeReales,
   elegirCompanero,
   elegirParada,
@@ -211,7 +212,7 @@ describe('al acabar un duelo', () => {
     expect(volverAlMapa(elegirParada(conRaro, 'era')).momento.tipo).toBe('mapa');
     // El compañero de premio es el otro, y el tuyo te deja la mitad de lo que costó.
     const conOtro = elegirPremio(g, 'companero');
-    expect(conOtro.companero).toBe('recaudadora');
+    expect(['recaudadora', 'moza']).toContain(conOtro.companero);
     expect(conOtro.reales).toBe(g.reales + 4);
   });
 });
@@ -257,7 +258,8 @@ describe('la taberna', () => {
       const companeros = oferta.cosas.filter((c) => c.tipo === 'companero');
       if (companeros.length > 0) {
         conCompanero++;
-        expect(companeros[0]!.id).toBe('recaudadora');
+        // Uno de los que tienes y no llevas (al ganar sin perder lance se desbloquea la Moza).
+        expect(companeros[0]!.id).not.toBe('lazarillo');
       }
     }
     expect(conCompanero).toBeGreaterThan(3);
@@ -649,5 +651,48 @@ describe('los números de la gira', () => {
   it('son los del documento', () => {
     expect(GIRA.realesPorNivel).toEqual([4, 5, 6, 10]);
     expect(GIRA.huecos).toEqual({ unUso: 2, amuletos: 2 });
+  });
+});
+
+describe('los compañeros desbloqueados', () => {
+  it('solo se puede elegir a los que tienes; los de otras giras entran al empezar', () => {
+    expect(companerosDisponibles(nuevaGira('c'))).toEqual(['lazarillo', 'recaudadora']);
+    expect(() => elegirCompanero(nuevaGira('c'), 'tahur')).toThrow();
+    const con = nuevaGira('c', ['tahur']);
+    expect(companerosDisponibles(con)).toEqual(['lazarillo', 'recaudadora', 'tahur']);
+    expect(elegirCompanero(con, 'tahur').companero).toBe('tahur');
+  });
+
+  it('ganar un duelo sin perder un lance desbloquea a la Moza: sale en el resultado y se queda guardada', () => {
+    const conDuelo = empezarDuelo(enElMapa()).gira;
+    const r = terminarDuelo(conDuelo, acabado(conDuelo, true), libretaVacia());
+    expect(momento(r.gira, 'resultado').resumen.nuevos).toEqual(['moza']);
+    expect(companerosDisponibles(r.gira)).toContain('moza');
+    expect(r.progreso.companeros).toEqual(['moza']);
+    // A la segunda ya no es nueva.
+    const otro = empezarDuelo(volverAlMapa(elegirParada(r.gira, 'era'))).gira;
+    const r2 = terminarDuelo(otro, acabado(otro, true), libretaVacia(), r.progreso);
+    expect(momento(r2.gira, 'resultado').resumen.nuevos).toEqual([]);
+    expect(r2.progreso.companeros).toEqual(['moza']);
+  });
+
+  it('perder no desbloquea a la Moza', () => {
+    const conDuelo = empezarDuelo(enElMapa()).gira;
+    const r = terminarDuelo(conDuelo, acabado(conDuelo, false), libretaVacia());
+    expect(momento(r.gira, 'resultado').resumen.nuevos).toEqual([]);
+  });
+
+  it('ganar a Manolo acaba la gira y desbloquea al Jubilado y al Afilador', () => {
+    let g: Gira = { ...enElMapa('fin'), arena: 1, nivel: 3, resultados: [null, null, null, null] };
+    g = seguirDesdeResultado(duelo(g, true));
+    const fin = momento(elegirPremio(g, 'raro'), 'fin');
+    expect(fin.victoria).toBe(true);
+    expect(fin.nuevos).toEqual(['jubilado', 'afilador']);
+  });
+
+  it('llegar al bar no desbloquea a nadie', () => {
+    let g: Gira = { ...enElMapa('bar'), nivel: 3 };
+    g = seguirDesdeResultado(duelo(g, true));
+    expect(momento(elegirPremio(g, 'raro'), 'resultado').resumen.nuevos).toEqual([]);
   });
 });
