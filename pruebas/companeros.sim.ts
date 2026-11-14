@@ -30,7 +30,9 @@ const SENSATO: PerfilRival = {
 /** El que farolea y tira órdagos: para él cuentan la Cara (Jubilado, Afilador), la Maruja y el Dulzainero. */
 const ATREVIDO: PerfilRival = { ...SENSATO, parametros: { ...SENSATO.parametros, agresividad: 8, faroleo: 8, miedoOrdago: 2 } };
 const DUELOS = Number(process.env.DUELOS ?? 250);
-const RIVALES_GIRA: { rival: IdRival; piedras: number }[] = [0, 1].flatMap((arena) =>
+// Qué arenas se miden: ARENAS_SIM='2' para la Montaña Palentina sola; sin nada, la facultad y el bar.
+const ARENAS_SIM = (process.env.ARENAS_SIM ?? '0,1').split(',').map(Number);
+const RIVALES_GIRA: { rival: IdRival; piedras: number }[] = ARENAS_SIM.flatMap((arena) =>
   ARENAS[arena]!.niveles!.map((rival, nivel) => ({ rival, piedras: GIRA.piedrasPorNivel[nivel]! })),
 );
 

@@ -8,10 +8,11 @@ import { REGLAS_BASE, type Reglas } from '../datos/reglas';
 import {
   animoDe,
   estaAchispado,
+  haceSenasDeMentira,
   manoDeLaCana,
   parametrosEnLaMano,
   RIVALES,
-  ticsActivos,
+  ticsEnJuego,
   type AnimoRival,
   type DefinicionTic,
   type IdRival,
@@ -26,7 +27,7 @@ import type { EventoDuelo } from '../nucleo/eventos';
 import { calcularFuerza } from '../nucleo/ia/fuerza';
 import { memoriaInicial, recordar, type MemoriaRival } from '../nucleo/ia/memoria';
 import { decidirRival, vistaDe, type DecisionRival } from '../nucleo/ia/rival';
-import { seTeNota, sortearTics, type ContextoTic, type MomentoTic, type TicDisparado } from '../nucleo/ia/tics';
+import { mejorSena, seTeNota, sortearTics, type ContextoTic, type MomentoTic, type SenaFamilia, type TicDisparado } from '../nucleo/ia/tics';
 import { LANCES, type Lance } from '../nucleo/lances';
 import { tieneJuego, tienePares } from '../nucleo/mano';
 import type { Modificador } from '../nucleo/modificadores';
@@ -64,6 +65,8 @@ export interface ExtrasPartida {
   /** Los Apuntes de Chema: el próximo tic se explica. */
   explicarTic: boolean;
   apuntesUsados: boolean;
+  /** La Garrota del abuelo ya se ha usado en este duelo. Las partidas de antes no lo traen. */
+  garrotaUsada?: boolean;
   /** El Lazarillo te ha enseñado esta carta del rival en esta mano. */
   cartaEnsenada: { mano: number; carta: Carta } | null;
   /** La Recaudadora: si ganas el próximo órdago, cobras el triple. */
@@ -133,7 +136,9 @@ export type EfectoUsado =
   /** `estaMano`: vale para la mano en curso (si no, para la siguiente). */
   | { tipo: 'moza' | 'dulzainero'; estaMano: boolean }
   | { tipo: 'monaguillo' | 'veterano' | 'maruja' | 'militar' }
-  | { tipo: 'afilador'; lance: Lance };
+  | { tipo: 'afilador'; lance: Lance }
+  /** La Garrota del abuelo: la seña de lo mejor que lleva el rival (`null`: nada que señalar). */
+  | { tipo: 'garrota'; sena: SenaFamilia | null };
 
 /** Lo que ha pasado con una acción, para que la interfaz lo enseñe. */
 export interface Novedades {
@@ -162,6 +167,10 @@ export interface Novedades {
   sombra: boolean;
   /** La Maruja, al empezar el duelo: el tic que te ha contado (`null` en `tic` si ya lo sabías todo). */
   chisme: { tic: string | null } | null;
+  /** El abuelo empieza a hacer señas de mentira (alguien ha llegado a 10 piedras). */
+  senasFalsas: boolean;
+  /** La familia, al empezar el duelo: cuántos faroles tuyos sabe ya. */
+  sabido: number | null;
 }
 
 export interface ResultadoPartida {
@@ -185,6 +194,8 @@ const sinNovedades = (): Novedades => ({
   seAchispa: false,
   sombra: false,
   chisme: null,
+  senasFalsas: false,
+  sabido: null,
 });
 
 export function extrasVacios(): ExtrasPartida {
@@ -233,6 +244,8 @@ export interface ConQueJuegas {
   reglas?: Partial<Reglas>;
   /** Su secuaz le ha avisado de cómo juegas. */
   aviso?: IdAviso | null;
+  /** La familia: lo que ya saben de ti los de antes (tus envites y los faroles que te han pillado). */
+  sabido?: { faroles: number; envites: number } | null;
 }
 
 export function nuevaPartida(
@@ -267,7 +280,8 @@ export function nuevaPartida(
     semilla,
     rivalId,
     duelo: estado,
-    memoria: memoriaInicial(),
+    // «En esta casa todo se cuenta»: empieza sabiendo lo que te pillaron los anteriores.
+    memoria: { ...memoriaInicial(), envitesJugador: trae.sabido?.envites ?? 0, farolesDescubiertos: trae.sabido?.faroles ?? 0 },
     azarIA: estadoDesdeSemilla(`${semilla}/ia`),
     caraJugador: cara,
     expuesto: cara <= CARA.minimo,
@@ -276,7 +290,7 @@ export function nuevaPartida(
     ticsDeLaMano: [],
   };
   const inicio = procesar(partida, eventos, new Azar(partida.azarIA), {});
-  return { ...inicio, novedades: { ...inicio.novedades, aviso: extras.aviso ?? null } };
+  return { ...inicio, novedades: { ...inicio.novedades, aviso: extras.aviso ?? null, sabido: trae.sabido?.faroles ? trae.sabido.faroles : null } };
 }
 
 /** Le toca al rival (salvo si ha querido tu órdago y el Afilador está eligiendo el lance). */
@@ -452,6 +466,8 @@ export function puedeUsarObjeto(partida: Partida, id: IdObjeto): boolean {
       return manoEnCurso(duelo) && extras.sinOrdagoMano !== duelo.numeroMano;
     case 'apuntesChema':
       return extras.amuletos.includes('apuntesChema') && !extras.apuntesUsados && !extras.explicarTic;
+    case 'garrota':
+      return extras.amuletos.includes('garrota') && !extras.garrotaUsada && manoEnCurso(duelo);
     case 'copaAnis':
       return manoEnCurso(duelo) && extras.anisMano !== duelo.numeroMano;
     case 'cafePuchero':
@@ -492,6 +508,11 @@ export function usarObjeto(partida: Partida, id: IdObjeto): ResultadoPartida {
       return { partida: { ...partida, extras: { ...extras, cafeMano: duelo.numeroMano } }, novedades: { ...novedades, efecto: { tipo: 'cafePuchero' } } };
     case 'invitarRonda':
       return { partida: { ...partida, extras: { ...extras, invitado: true } }, novedades: { ...novedades, efecto: { tipo: 'invitarRonda' } } };
+    case 'garrota':
+      return {
+        partida: { ...partida, extras: { ...extras, garrotaUsada: true } },
+        novedades: { ...novedades, efecto: { tipo: 'garrota', sena: mejorSena(duelo.cartas.rival, duelo.reglas.modoReyes) } },
+      };
     case 'pelota': {
       // Vale para la mano en curso y la siguiente; entre manos, para las dos que vienen.
       const pelotaHastaMano = duelo.numeroMano + (manoEnCurso(duelo) ? 1 : 2);
@@ -765,9 +786,10 @@ function sortearTicsDelRival(
   const avisado = Boolean(partida.extras.aviso);
   // El Dulzainero toca una jota: esta mano, los tics salen siempre que tienen motivo.
   const jota = partida.extras.jotaMano === duelo.numeroMano;
-  const todos = ticsActivos(perfil, Math.max(duelo.marcador.jugador, duelo.marcador.rival));
-  // La Ristra de ajos: los tics que no significan nada no salen.
-  const tics = partida.extras.amuletos.includes('ristra') ? todos.filter((t) => t.disparador !== 'ninguno') : todos;
+  // La Ristra de ajos: los tics que no significan nada no salen, y en la familia nadie hace señas de mentira.
+  const ristra = partida.extras.amuletos.includes('ristra');
+  const todos = ticsEnJuego(perfil, Math.max(duelo.marcador.jugador, duelo.marcador.rival), ristra);
+  const tics = ristra ? todos.filter((t) => t.disparador !== 'ninguno') : todos;
   return sortearTics(
     tics,
     {
@@ -905,6 +927,13 @@ function procesar(
   const antes = animoDe(perfil, diferenciaDelRival(extra.marcadorAntes ?? duelo.marcador), avisadoAntes);
   const despues = animoDe(perfil, diferenciaDelRival(duelo.marcador), Boolean(extras.aviso));
   const animo = antes !== despues && duelo.fase !== 'finDuelo' ? { antes, despues } : null;
+  // El abuelo: en cuanto alguien llega a 10 piedras, empieza con las señas de mentira.
+  const maximo = (m: EstadoDuelo['marcador']) => Math.max(m.jugador, m.rival);
+  const senasFalsas =
+    duelo.fase !== 'finDuelo' &&
+    !extras.amuletos.includes('ristra') &&
+    haceSenasDeMentira(perfil, maximo(duelo.marcador)) &&
+    !haceSenasDeMentira(perfil, maximo(extra.marcadorAntes ?? duelo.marcador));
   // Manolo: con el reparto de esta mano le cae la caña de más.
   const cana = manoDeLaCana(perfil, avisadoAntes);
   const seAchispa = todos.some((e) => e.tipo === 'reparto' && e.numeroMano === cana && !e.repetido);
@@ -933,6 +962,7 @@ function procesar(
       animo,
       medalla,
       seAchispa,
+      senasFalsas,
     },
   };
 }

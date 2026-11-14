@@ -12,7 +12,7 @@ export interface AvisoAlJefe {
 
 /**
  * La gira (docs/gira.md): cinco arenas de cuatro niveles (tres secuaces y su jefe). De momento
- * están la facultad y el bar; la siguiente se ve en el mapa, cerrada.
+ * están la facultad, el bar y la Montaña Palentina; la siguiente se ve en el mapa, cerrada.
  */
 
 export type IdArena = 'facultad' | 'bar' | 'montana' | 'fiestas' | 'casino';
@@ -25,12 +25,17 @@ export interface Arena {
   raro: IdObjeto | null;
   /** Lo que le cuenta al jefe su mano derecha, si le ganas de sobra. */
   aviso?: AvisoAlJefe;
+  /**
+   * «En esta casa todo se cuenta» (la familia): los faroles que te pillan pasan de un duelo al
+   * siguiente dentro de la arena.
+   */
+  todoSeCuenta?: true;
 }
 
 export const ARENAS: readonly Arena[] = [
   { id: 'facultad', niveles: ['lucia', 'dani', 'ruben', 'chema'], raro: 'apuntesChema', aviso: { id: 'rubenAvisa', ganandoPor: 10 } },
   { id: 'bar', niveles: ['tono', 'ruperto', 'fulgencio', 'manolo'], raro: 'jarraManolo', aviso: { id: 'aurelioInvita', ganandoPor: 1 } },
-  { id: 'montana', niveles: null, raro: null },
+  { id: 'montana', niveles: ['martina', 'maria', 'fernando', 'pepe'], raro: 'garrota', todoSeCuenta: true },
   { id: 'fiestas', niveles: null, raro: null },
   { id: 'casino', niveles: null, raro: null },
 ];

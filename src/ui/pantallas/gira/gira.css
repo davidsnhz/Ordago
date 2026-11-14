@@ -672,6 +672,15 @@
   background-color: #c9a98a;
 }
 
+/* La Montaña Palentina: nieve. */
+.mapa__suelo--montana {
+  background-color: #dfe3dc;
+}
+
+.mapa__siguiente--fiestas {
+  background-color: #8a3a2c;
+}
+
 .mapa__rotulo {
   font-family: var(--letra-grito);
   font-size: 24px;

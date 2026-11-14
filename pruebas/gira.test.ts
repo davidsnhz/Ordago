@@ -411,12 +411,14 @@ describe('el bar', () => {
     expect(rivales).toEqual(['tono', 'ruperto', 'fulgencio', 'manolo']);
   });
 
-  it('el premio de Manolo es su Jarra; con la Montaña Palentina sin hacer, la gira acaba con victoria', () => {
+  it('el premio de Manolo es su Jarra, y abre la Montaña Palentina', () => {
     const g = seguirDesdeResultado(contra(3, { jugador: 40, rival: 22 }));
     expect(premioDisponible(g, 'raro')).toBe(true);
-    const fin = elegirPremio(g, 'raro');
-    expect(fin.bolsa.amuletos).toContain('jarraManolo');
-    expect(momento(fin, 'fin').victoria).toBe(true);
+    const sigue = elegirPremio(g, 'raro');
+    expect(sigue.bolsa.amuletos).toContain('jarraManolo');
+    expect(sigue.arena).toBe(2);
+    expect(rivalActual(sigue)).toBe('martina');
+    expect(momento(sigue, 'resultado').resumen.siguiente).toBe('paradas');
   });
 
   it('Aurelio le invita: basta con ganarle, y Manolo se suelta una mano antes', () => {
@@ -682,8 +684,14 @@ describe('los compañeros desbloqueados', () => {
     expect(momento(r.gira, 'resultado').resumen.nuevos).toEqual([]);
   });
 
-  it('ganar a Manolo acaba la gira y desbloquea al Jubilado y al Afilador', () => {
+  it('ganar a Manolo es llegar a la Montaña Palentina: desbloquea al Jubilado', () => {
     let g: Gira = { ...enElMapa('fin'), arena: 1, nivel: 3, resultados: [null, null, null, null] };
+    g = seguirDesdeResultado(duelo(g, true));
+    expect(momento(elegirPremio(g, 'raro'), 'resultado').resumen.nuevos).toEqual(['jubilado']);
+  });
+
+  it('ganar al abuelo Pepe acaba la gira (hasta que estén las fiestas) y desbloquea al Afilador', () => {
+    let g: Gira = { ...enElMapa('fin'), arena: 2, nivel: 3, resultados: [null, null, null, null] };
     g = seguirDesdeResultado(duelo(g, true));
     const fin = momento(elegirPremio(g, 'raro'), 'fin');
     expect(fin.victoria).toBe(true);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { COMPANEROS, type IdCompanero } from '../../datos/companeros';
 import { esDeUnUso, vaSiemprePuesto, type IdObjeto } from '../../datos/objetos';
-import { animoDe, estaAchispado, ORDEN_RIVALES, RIVALES, type IdRival } from '../../datos/rivales';
+import { animoDe, estaAchispado, haceSenasDeMentira, ORDEN_RIVALES, RIVALES, type IdRival } from '../../datos/rivales';
 import type { Bolsa } from '../../estado/gira';
 import {
   cartasDelRivalALaVista,
@@ -300,6 +300,9 @@ function EstadoDelRival({ partida }: { partida: Partida }) {
     animo === 'arrugado' ? { texto: M.arrugado, ayuda: M.ayudaArrugado } : null,
     duelo.fase !== 'finDuelo' && estaAchispado(perfil, duelo.numeroMano, Boolean(partida.extras.aviso)) ? { texto: M.achispado, ayuda: M.ayudaAchispado } : null,
     duelo.fase !== 'finDuelo' && partida.extras.mozaMano === duelo.numeroMano ? { texto: M.distraido, ayuda: M.ayudaDistraido } : null,
+    duelo.fase !== 'finDuelo' && !partida.extras.amuletos.includes('ristra') && haceSenasDeMentira(perfil, Math.max(duelo.marcador.jugador, duelo.marcador.rival))
+      ? { texto: M.senasFalsas, ayuda: M.ayudaSenasFalsas(Math.round(perfil.senasDeMentira!.proporcion * 100)) }
+      : null,
   ].filter((e) => e !== null);
   if (estados.length === 0) return null;
   return (

@@ -35,6 +35,7 @@ export function Mapa({ gira, onJugar, onLibreta, onSalir }: { gira: Gira; onJuga
   const jefe = ES.rivales[niveles[NIVEL_JEFE]!].nombre;
   const regla = MAPA.ayudaRegla[rival] ?? null;
   const aviso = gira.pendiente.aviso ? G.avisos[gira.pendiente.aviso].mapa : null;
+  const sabido = arena.todoSeCuenta && gira.familia?.faroles ? MAPA.sabido(gira.familia.faroles) : null;
 
   return (
     <div className="pantalla">
@@ -113,6 +114,7 @@ export function Mapa({ gira, onJugar, onLibreta, onSalir }: { gira: Gira; onJuga
         <div className="siguiente__quien">{textos.titulo}</div>
         {regla && <p className="siguiente__regla">{regla}</p>}
         {aviso && <p className="siguiente__regla siguiente__aviso">{aviso}</p>}
+        {sabido && <p className="siguiente__regla siguiente__aviso">{sabido}</p>}
         <BotonApuesta variante="gualda" onClick={onJugar} autoFocus>
           {MAPA.aLaMesa}
         </BotonApuesta>
@@ -123,6 +125,27 @@ export function Mapa({ gira, onJugar, onLibreta, onSalir }: { gira: Gira; onJuga
 
 /** El edificio de cada arena, con formas planas hasta que esté su dibujo. */
 function Fachada({ arena }: { arena: IdArena }) {
+  // La casa de piedra de la familia: tejado a dos aguas con nieve, chimenea con humo y dos ventanas encendidas.
+  if (arena === 'montana')
+    return (
+      <svg className="mapa__edificio" viewBox="0 0 330 120" aria-hidden="true">
+        <g stroke="#231915" strokeWidth="3">
+          <rect x="226" y="8" width="26" height="40" fill="#8a8377" />
+          <rect x="40" y="52" width="250" height="68" fill="#a59d8e" />
+          <polygon points="24,54 165,6 306,54" fill="#7a3b2a" />
+          <path d="M60 42 L165 6 L270 42 L250 42 L165 16 L80 42 Z" fill="#f2e8d2" strokeWidth="2.5" />
+        </g>
+        <g stroke="#231915" strokeWidth="2.5">
+          <rect x="66" y="70" width="46" height="34" fill="#e3a72f" />
+          <rect x="218" y="70" width="46" height="34" fill="#e3a72f" />
+          <path d="M146 120 V82 a19 19 0 0 1 38 0 V120" fill="#8c5629" />
+        </g>
+        <g fill="none" stroke="#231915" strokeWidth="2">
+          <path d="M89 70 V104 M66 87 H112 M241 70 V104 M218 87 H264" />
+          <path d="M236 4 q-8 -8 0 -14" strokeLinecap="round" />
+        </g>
+      </svg>
+    );
   if (arena === 'bar')
     return (
       <svg className="mapa__edificio" viewBox="0 0 330 120" aria-hidden="true">

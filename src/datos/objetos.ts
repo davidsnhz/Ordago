@@ -18,7 +18,8 @@ export type IdObjeto =
   | 'yesquero'
   | 'hucha'
   | 'navaja'
-  | 'jarraManolo';
+  | 'jarraManolo'
+  | 'garrota';
 
 /** Bebidas (te ayudan) y jugarretas (fastidian al rival) se gastan; amuletos y raros duran toda la gira. */
 export type TipoObjeto = 'bebida' | 'jugarreta' | 'amuleto' | 'raro';
@@ -55,6 +56,8 @@ export const OBJETOS: Record<IdObjeto, DefinicionObjeto> = {
   hucha: { id: 'hucha', tipo: 'amuleto', precio: 8, desdeArena: 1 },
   navaja: { id: 'navaja', tipo: 'amuleto', precio: 12, desdeArena: 1 },
   jarraManolo: { id: 'jarraManolo', tipo: 'raro', precio: 10, siemprePuesto: true },
+  // La Garrota del abuelo: una vez por duelo, el rival hace la seña de lo mejor que lleva. Se usa.
+  garrota: { id: 'garrota', tipo: 'raro', precio: 10 },
 };
 
 /** Lo que puede salir a la venta en la taberna (los raros, no). */

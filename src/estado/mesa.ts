@@ -206,6 +206,11 @@ export function aplicarNovedades(previo: EstadoMesa, { partida, novedades }: Res
     avisa(M.acta.ofendida);
   }
   if (novedades.aviso) avisa(ES.gira.avisos[novedades.aviso].mesa);
+  if (novedades.sabido) avisa(ES.gira.narra.sabido(textos.nombre, novedades.sabido));
+  if (novedades.senasFalsas) {
+    dice('rival', M.narra.senasFalsas(textos.nombre), textos.frases.senasFalsas);
+    avisa(M.acta.senasFalsas);
+  }
   if (novedades.seAchispa) {
     dice('rival', M.narra.achispado(textos.nombre), textos.frases.achispado);
     avisa(M.acta.achispado);
@@ -228,6 +233,7 @@ export function aplicarNovedades(previo: EstadoMesa, { partida, novedades }: Res
     if (e.tipo === 'chato') avisa(N.chato(textos.nombre));
     if (e.tipo === 'conversacion') avisa(N.conversacion(textos.nombre));
     if (e.tipo === 'apuntes') avisa(N.apuntes);
+    if (e.tipo === 'garrota') avisa(e.sena ? N.garrota(textos.nombre, ES.gira.senas[e.sena].gesto, ES.gira.senas[e.sena].lleva) : N.garrotaNada(textos.nombre));
     if (e.tipo === 'lazarillo') avisa(N.lazarillo(textos.nombre, nombreCarta(e.carta).toLowerCase()));
     if (e.tipo === 'recaudadora') avisa(N.recaudadora);
     if (e.tipo === 'copaAnis') avisa(N.copaAnis, 'jugador');

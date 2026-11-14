@@ -128,6 +128,11 @@ export interface Gira {
   bolsa: Bolsa;
   /** La monja solo sale una vez por gira. */
   monjaUsada: boolean;
+  /**
+   * La familia («En esta casa todo se cuenta»): tus envites y los faroles que te han pillado en los
+   * duelos de esta arena. El siguiente de la familia empieza sabiéndolo. Fuera de la Montaña, nada.
+   */
+  familia?: { faroles: number; envites: number } | null;
   /** Lo que la plaza y los secuaces dejan para el siguiente duelo. */
   pendiente: { forastero: boolean; fiesta: boolean; aviso?: IdAviso | null };
   /** Para el resumen del final. `ordagos`: ganados en esta gira (el Dulzainero); las giras de antes no lo traen. */
@@ -205,6 +210,7 @@ export function empezarDuelo(gira: Gira): { gira: Gira; inicio: ResultadoPartida
     amuletos: gira.bolsa.amuletos,
     fiesta: gira.pendiente.fiesta,
     aviso: gira.pendiente.aviso ?? null,
+    sabido: ARENAS[gira.arena]?.todoSeCuenta ? (gira.familia ?? null) : null,
     reglas: { piedrasParaGanar: GIRA.piedrasPorNivel[gira.nivel]! },
   });
   return {
@@ -322,6 +328,8 @@ export function terminarDuelo(
       honra,
       reales: gira.reales + total,
       cara: partida.caraJugador,
+      // La familia se lo cuenta todo: lo que este sabe de ti lo sabrá el siguiente (si la Maruja se lo ha hecho olvidar, también).
+      familia: ARENAS[gira.arena]?.todoSeCuenta ? { faroles: partida.memoria.farolesDescubiertos, envites: partida.memoria.envitesJugador } : null,
       pendiente: { ...gira.pendiente, forastero: false, aviso },
       cuenta: { duelos: gira.cuenta.duelos + 1, ganados: gira.cuenta.ganados + (ganado ? 1 : 0), reales: gira.cuenta.reales + total, ordagos },
       momento: { tipo: 'resultado', resumen },
@@ -617,6 +625,7 @@ export function elegirPremio(gira: Gira, premio: Premio): Gira {
       arena: siguiente,
       nivel: 0,
       intento: 0,
+      familia: null,
       resultados: [null, null, null, null],
       momento: resumen
         ? {

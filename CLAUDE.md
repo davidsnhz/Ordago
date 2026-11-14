@@ -72,7 +72,7 @@ Sigue el plan de prototipo del documento y no avances de fase sin que la anterio
 3. **IA completa y la Cara**, con los cinco rivales. Añade un modo de depuración que muestre la fuerza F y la decisión de la IA.
 4. **Estructura de gira** (hecha): la primera arena completa (3 secuaces y su jefe) con taberna, 5 objetos y 2 compañeros.
 5. **Pantallas** de título, mapa, órdago y taberna, más sonido provisional.
-6. **Resto del contenido** y progresión. **En marcha:** el bar y los once compañeros (con sus desbloqueos, en `estado/progreso.ts`) ya están; lo siguiente es la Montaña Palentina.
+6. **Resto del contenido** y progresión. **En marcha:** el bar, los once compañeros (con sus desbloqueos, en `estado/progreso.ts`) y la Montaña Palentina ya están; lo siguiente son las fiestas del pueblo.
 
 Los botones Rival y Depurar son herramientas del modo de pruebas (`npm run dev` o `?pruebas` en la dirección); el juego normal no los enseña.
 

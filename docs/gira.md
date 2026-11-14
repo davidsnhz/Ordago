@@ -1,6 +1,6 @@
 # Órdago — La gira
 
-14 de noviembre de 2026 · @david · *versión 14: los once compañeros, ya en el juego, con sus desbloqueos*
+14 de noviembre de 2026 · @david · *versión 15: la Montaña Palentina, ya en el juego, con la familia y la Garrota del abuelo*
 
 > **Para qué sirve este documento.** Es el catálogo de ideas de la gira: las arenas, quién juega en cada nivel, las paradas, los objetos y los compañeros. Está hecho para cambiarlo: quita, añade o retoca lo que quieras. Las reglas de fondo (las apuestas, los tics, la Cara, la IA) están en el [documento de diseño](diseno-juego.md); aquí va el contenido.
 >
@@ -176,6 +176,15 @@ El bar de toda la vida: barra de zinc, servilletas por el suelo, raciones en la 
 
 Una casa de piedra en un pueblo de montaña: nieve en la ventana, la chimenea encendida y la mesa camilla con el brasero. Juegas contra una familia entera, uno detrás de otro: **la niña pequeña, la madre, el padre y el abuelo.**
 
+> **[nuevo] Ya está en el juego (14 de noviembre de 2026).** Los cuatro salen con marcador hasta que estén sus dibujos. Ganar a Manolo abre la arena, y ganar al abuelo acaba la gira con victoria hasta que estén las fiestas. Cómo ha quedado cada cosa:
+>
+> - **«En esta casa todo se cuenta».** Cada uno empieza el duelo sabiendo los envites que has hecho y los faroles que te han pillado los anteriores, y te cree menos desde la primera mano. Se va sumando hasta el abuelo, y vale también en la revancha contra él. El mapa lo avisa (*«Aquí todo se cuenta: ya saben que te han pillado 2 faroles»*) y la mesa también al sentarte. *Ejemplo: Martina te pilla 2 faroles en 5 envites; María empieza como si ya te hubiera visto esos 5 envites y esos 2 faroles.* La seña de la Maruja lo borra también para los siguientes.
+> - **Las señas de mentira.** Fernando no acierta más de 3 de cada 4 señas, y el abuelo, desde que alguien llega a 10 piedras, 1 de cada 2. Junto al retrato sale el letrero *SEÑAS DE MENTIRA*, y cuando el abuelo empieza, la mesa lo avisa. Con la Ristra de ajos no mienten.
+> - **María** no te quiere un órdago en la primera mano, lleve lo que lleve.
+> - **La Garrota del abuelo** se usa desde la bolsa, una vez por duelo y contra cualquier rival: el rival hace la seña de lo mejor que lleva (31, duples, medias, dos reyes o dos ases, por ese orden), o ninguna si no lleva nada de eso.
+> - **[cambiado] María y Fernando tienen un punto más de agresividad** que en su ficha (María 5, Fernando 6). Medidos con el jugador sensato, con los números de antes se les ganaba el 52 % y el 63 % de los duelos, más que a nadie del bar. Ahora: **Martina 51 %, María 51 %, Fernando 41 % y el abuelo 39 %** (el bar: 40, 45, 32 y 39). La simulación no farolea ni lee señas, así que no mide lo que de verdad aprieta en esta arena: que te recuerden los faroles y que las señas mientan.
+> - **La taberna de la Montaña** vende lo mismo que la del bar: no he añadido objetos nuevos.
+
 **Regla de la arena, «En esta casa todo se cuenta»:** los faroles que te pillan pasan de un duelo al siguiente. Si la niña te pilla dos, la madre empieza el duelo sabiéndolo, y así hasta el abuelo. Aquí se aprende a dosificar los faroles.
 
 **Las señas.** En el mus de parejas, los compañeros se hacen señas para decirse lo que llevan. Esta familia lleva tanto tiempo jugando que las señas se les escapan solas: son sus tics. Cambian algo de un sitio a otro; estas son de las más comunes:
@@ -201,7 +210,7 @@ Quien conozca el mus de verdad las reconocerá. Quien no, las irá aprendiendo e
 #### Nivel 2 · María, la madre
 
 - **Idea de aspecto:** delantal, moño hecho a prisas, jersey de punto y un trapo de cocina al hombro.
-- **Cómo juega:** paciente y desconfiada. Farolea poco y quiere poco. · A 4 · F 2 · M 6 · Me 5 · O 5
+- **Cómo juega:** paciente y desconfiada. Farolea poco y quiere poco. · **[cambiado]** A 5 (antes 4) · F 2 · M 6 · Me 5 · O 5
 - **Tics:**
   - Se muerde el labio (la seña de dos reyes) → lleva dos reyes o más (8 de cada 10).
   - Mira de reojo a la niña → sospecha que faroleas, porque tu Cara está baja (8 de cada 10).
@@ -211,7 +220,7 @@ Quien conozca el mus de verdad las reconocerá. Quien no, las irá aprendiendo e
 #### Nivel 3 · Fernando, el padre (mano derecha del abuelo)
 
 - **Idea de aspecto:** boina, chaleco de lana, manos enormes de ganadero y cara de no haber dicho tres palabras seguidas.
-- **Cómo juega:** callado y sólido, como su padre. · A 5 · F 4 · M 5 · Me 6 · O 6
+- **Cómo juega:** callado y sólido, como su padre. · **[cambiado]** A 6 (antes 5) · F 4 · M 5 · Me 6 · O 6
 - **Tics (señas):**
   - Levanta las cejas → lleva duples (8 de cada 10).
   - Saca la punta de la lengua → lleva dos ases o más (7 de cada 10).
@@ -375,7 +384,7 @@ Descansas: **+20 de Cara.** Si tu Cara está a 0, además se te quita el «se te
 | Objetos raros | El premio de cada jefe | Toda la gira | Los mismos 2 (salvo la Baraja del concurso, que va en el de baraja) |
 | Barajas | Cambian la baraja | Toda la gira | 1 |
 
-> **[nuevo] Cuáles están ya en el juego (4 de noviembre de 2026).** En la taberna de la facultad, los cinco de siempre. Desde el bar, además, la Copa de anís, el Café de puchero, Invitar a una ronda, Hacerle la pelota, la Ristra de ajos, el Yesquero, la Hucha de barro y la Navaja de Albacete. Los demás, todavía no.
+> **[nuevo] Cuáles están ya en el juego (4 de noviembre de 2026).** En la taberna de la facultad, los cinco de siempre. Desde el bar, además, la Copa de anís, el Café de puchero, Invitar a una ronda, Hacerle la pelota, la Ristra de ajos, el Yesquero, la Hucha de barro y la Navaja de Albacete. Los demás, todavía no. **[nuevo]** Desde el 14 de noviembre de 2026, también la Garrota del abuelo, el premio de la Montaña Palentina.
 
 ### Bebidas (a tu favor)
 
@@ -551,3 +560,4 @@ Para que lo vayas planeando. **[cambiado]** Cómo se hace cada personaje, paso a
 - **Versión 12 (4 de noviembre de 2026).** Lo que pidió David después de jugar: la partida en la calle y «Rubén le avisa», ya programados, y una arena menos corta. Cada nivel se juega ahora a más piedras que el anterior (25, 30, 35, 40), como las ciegas de Balatro, y la fiesta patronal se ajusta a eso (la cuarta parte de las piedras del duelo).
 - **Versión 13 (4 de noviembre de 2026).** El bar, entero en el juego: Toño, Agustín, Aurelio y Manolo, con «Una caña más» y «Aurelio le invita», y la Jarra de Manolo de premio. Después del premio del jefe hay una parada antes de la siguiente arena. La taberna añade ocho objetos desde el bar.
 - **Versión 14 (14 de noviembre de 2026).** Los once compañeros, en el juego: los nueve que faltaban (el Tahúr, el Jubilado, la Moza, el Monaguillo, el Veterano, el Afilador, la Maruja, el Militar y el Dulzainero) con su pasiva y su seña, y los desbloqueos, que se guardan de una gira a otra. La pantalla de elegir compañero enseña los que faltan y cómo se consiguen; al conseguir uno se avisa. En la taberna y de premio sale cualquiera de los que tienes. Medidos con simulaciones: la seña del Veterano pasa de órdago obligado a un envite de 3 que no se puede rechazar, y al Tahúr le pillan más (8 % por punto de Ojo).
+- **Versión 15 (14 de noviembre de 2026).** La Montaña Palentina, entera en el juego: Martina, María, Fernando y el abuelo Pepe, con las cinco señas del mus de parejas como tics, «En esta casa todo se cuenta», las señas de mentira de Fernando y del abuelo, y la Garrota del abuelo de premio. María y Fernando suben un punto de agresividad después de medirlos. Ganar al abuelo acaba la gira hasta que estén las fiestas.

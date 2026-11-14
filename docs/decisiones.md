@@ -682,6 +682,21 @@ David pidió «todo lo que falta de los compañeros». La tabla de `docs/gira.md
 - **Los cuatro que salen a cero** no están mal: el jugador de la simulación no lee tics, casi no farolea y casi no tira órdagos, que es justo para lo que sirven. Solo se sabrá jugando.
 - **El margen:** la primera medida fue con 40 duelos por rival (unos 5 puntos de margen) y las siguientes con 100 (unos 3). Bastan para ver lo que se dispara, no para afinar un punto.
 
+## La Montaña Palentina (14 de noviembre de 2026)
+
+Lo que la ficha de la arena no decía y he decidido:
+
+- **«Todo se cuenta» lleva los faroles y también los envites.** El rival calcula cuánto faroleas dividiendo faroles pillados entre envites. Si solo pasaran los faroles, María empezaría creyendo que faroleas siempre. Pasan los dos números tal como los deja el duelo anterior, ganes o pierdas, y también a la revancha contra el abuelo. Al salir de la arena se olvidan.
+- **Qué es una seña de mentira.** No es un tic nuevo: es que sus señas aciertan menos. Fernando, «una de cada cuatro es falsa», no pasa de 3 de cada 4 (su seña de los ases ya estaba en 7 de cada 10 y se queda igual). El abuelo, «la mitad», se queda en 1 de cada 2 desde que alguien llega a 10 piedras. La mirada de reojo de María no es una seña y no cambia.
+- **La Ristra de ajos** quita las señas de mentira de los dos, como dice su ficha.
+- **María: «no acepta un órdago en la primera mano».** Uso la misma regla que Doña Ignacia (no lo quiere antes de la mano 2), pero sin ofenderse.
+- **La Garrota** señala una sola cosa, lo que más vale: 31, duples, medias, dos reyes o dos ases, por ese orden. Si el rival no lleva nada de eso, no hace seña y la Garrota se gasta igual: también es información.
+- **Las señas se llaman igual en toda la familia** (morderse el labio, sacar la lengua, torcer la boca, levantar las cejas, guiñar un ojo), pero la Libreta las apunta por separado para cada uno, porque no aciertan lo mismo.
+- **Cómo descartan** (no venía en las fichas): Martina, María y Fernando guardan reyes y parejas; el abuelo, además, ases. Con Fernando guardando ases, como probé primero, se le ganaba el 63 % de los duelos.
+- **María y Fernando, un punto más de agresividad.** Es lo único que cambia de sus fichas, y está marcado en `docs/gira.md`. Con María en 6 pasaba a ser la más dura de la casa (37 %), así que se queda en 5.
+- **Sin objetos nuevos en la taberna.** Los que quedan en el catálogo (Gaseosa, Agua del botijo, Caldo de la abuela, Gafas, Gorra…) piden cada uno su mecánica; van aparte.
+- **El Jubilado se desbloquea al entrar en la Montaña** (al ganar a Manolo, como antes) y **el Afilador, al ganar al abuelo**, que ahora es donde acaba la gira.
+
 ## Dudas para fases posteriores
 
 No afectan a lo hecho. Se resolverán al llegar a su fase, preguntando antes. Cada una lleva una propuesta, explicada con un ejemplo en el documento de diseño («Preguntas abiertas»).

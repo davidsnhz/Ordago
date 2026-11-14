@@ -15,6 +15,10 @@ export type IdRival =
   | 'chema'
   | 'tono'
   | 'manolo'
+  | 'martina'
+  | 'maria'
+  | 'fernando'
+  | 'pepe'
   | 'ruperto'
   | 'engracia'
   | 'anselmo'
@@ -24,7 +28,7 @@ export type IdRival =
   | 'vecino';
 
 /** Todos los rivales, en el orden de la gira (la lista de los duelos sueltos). */
-export const ORDEN_RIVALES: IdRival[] = ['lucia', 'dani', 'ruben', 'chema', 'tono', 'ruperto', 'fulgencio', 'manolo', 'engracia', 'anselmo', 'bonifacio'];
+export const ORDEN_RIVALES: IdRival[] = ['lucia', 'dani', 'ruben', 'chema', 'tono', 'ruperto', 'fulgencio', 'manolo', 'martina', 'maria', 'fernando', 'pepe', 'engracia', 'anselmo', 'bonifacio'];
 
 /** De 0 a 10 (tabla «Los 5 rivales» del documento). */
 export interface ParametrosRival {
@@ -59,12 +63,13 @@ export interface EstiloMus {
 /**
  * Qué dispara un tic:
  * - De las cartas: `pares`, `duples`, `juego`, `treintaYUna` y `manoFuerte` (duples, medias,
- *   31, tres reyes o tres pitos).
+ *   31, tres reyes o tres pitos). Las señas de la familia: `dosReyes` (dos o más), `dosAses`
+ *   (dos o más; a 8 reyes, los doses son ases) y `medias`.
  * - De la decisión: `farol` (envida de farol) y `sospecha` (cree que el jugador farolea:
  *   su Cara está baja).
  * - `ninguno`: un tic falso para despistar, que no significa nada.
  */
-export type DisparadorTic = 'pares' | 'duples' | 'juego' | 'treintaYUna' | 'manoFuerte' | 'farol' | 'sospecha' | 'ninguno';
+export type DisparadorTic = 'pares' | 'duples' | 'juego' | 'treintaYUna' | 'manoFuerte' | 'dosReyes' | 'dosAses' | 'medias' | 'farol' | 'sospecha' | 'ninguno';
 
 export interface DefinicionTic {
   id: string;
@@ -101,6 +106,11 @@ export interface PerfilRival {
   casa?: { lances: readonly Lance[] };
   /** Don Rodrigo: una vez por duelo cambia una carta si su mejor lance no llega a esta fuerza. */
   cartasDeLaCasa?: { fuerzaMaxima: number };
+  /**
+   * La familia: parte de sus señas son de mentira. Sus tics de cartas no aciertan más de
+   * `1 − proporcion`. Fernando, siempre; el abuelo, desde que alguien llega a `desdePiedras`.
+   */
+  senasDeMentira?: { proporcion: number; desdePiedras?: number };
   /** Dani: pide mus siempre la primera vez de cada mano. */
   pideMusSiempre?: true;
   /** Toño: corta siempre el mus, para volver a la barra. */
@@ -231,6 +241,53 @@ export const RIVALES: Record<IdRival, PerfilRival> = {
     },
   },
 
+  // ——— La Montaña Palentina (arena 3): la familia. Sus tics son las señas del mus de parejas ———
+  martina: {
+    id: 'martina',
+    // La niña: aprendió viendo al abuelo. Juega con lo que lleva y no sabe farolear.
+    parametros: { agresividad: 4, faroleo: 0, miedoOrdago: 3, memoria: 3, ojo: 2 },
+    mus: { corta: [...CORTES_COMUNES, 'parejaDeReyes'], guarda: ['reyes', 'parejas'], farolDeCorte: 0 },
+    tics: [{ id: 'guinaOjo', disparador: 'treintaYUna', fiabilidad: 0.9, lances: ['juego'] }],
+  },
+  maria: {
+    id: 'maria',
+    // La madre: paciente y desconfiada. Farolea poco y quiere poco.
+    parametros: { agresividad: 5, faroleo: 2, miedoOrdago: 6, memoria: 5, ojo: 5 },
+    mus: { corta: [...CORTES_COMUNES], guarda: ['reyes', 'parejas'], farolDeCorte: 0 },
+    tics: [
+      { id: 'muerdeLabio', disparador: 'dosReyes', fiabilidad: 0.8, lances: ['grande'] },
+      { id: 'miraDeReojo', disparador: 'sospecha', fiabilidad: 0.8, lances: TODOS },
+    ],
+    // «Aquí no se juega la casa»: no acepta un órdago en la primera mano.
+    ordagoDesdeMano: 2,
+  },
+  fernando: {
+    id: 'fernando',
+    // El padre: callado y sólido. Una de cada cuatro señas que hace es de mentira.
+    parametros: { agresividad: 6, faroleo: 4, miedoOrdago: 5, memoria: 6, ojo: 6 },
+    mus: { corta: [...CORTES_COMUNES], guarda: ['reyes', 'parejas'], farolDeCorte: 0 },
+    tics: [
+      { id: 'levantaCejas', disparador: 'duples', fiabilidad: 0.8, lances: ['pares'] },
+      { id: 'sacaLengua', disparador: 'dosAses', fiabilidad: 0.7, lances: ['chica'] },
+    ],
+    senasDeMentira: { proporcion: 0.25 },
+  },
+  pepe: {
+    id: 'pepe',
+    // El abuelo: setenta años de mus. Se acuerda de todo y hace las cinco señas.
+    parametros: { agresividad: 6, faroleo: 5, miedoOrdago: 6, memoria: 9, ojo: 7 },
+    mus: { corta: [...CORTES_COMUNES, 'tresPitos'], guarda: ['reyes', 'parejas', 'ases'], farolDeCorte: 0.1 },
+    tics: [
+      { id: 'muerdeLabio', disparador: 'dosReyes', fiabilidad: 0.8, lances: ['grande'] },
+      { id: 'sacaLengua', disparador: 'dosAses', fiabilidad: 0.8, lances: ['chica'] },
+      { id: 'tuerceBoca', disparador: 'medias', fiabilidad: 0.8, lances: ['pares'] },
+      { id: 'levantaCejas', disparador: 'duples', fiabilidad: 0.8, lances: ['pares'] },
+      { id: 'guinaOjo', disparador: 'treintaYUna', fiabilidad: 0.8, lances: ['juego'] },
+    ],
+    // «Señas de toda la vida»: desde las 10 piedras, la mitad de sus señas son mentira.
+    senasDeMentira: { proporcion: 0.5, desdePiedras: 10 },
+  },
+
   // ——— Los cinco que ya estaban (el bar, las fiestas y el casino) ———
   ruperto: {
     id: 'ruperto',
@@ -302,6 +359,25 @@ export function ticsActivos(perfil: PerfilRival, piedrasMaximas: number): Defini
   let tics = perfil.tics;
   for (const fase of perfil.fasesDeTics ?? []) if (piedrasMaximas >= fase.desdePiedras) tics = fase.tics;
   return tics;
+}
+
+/** Si ahora mismo parte de sus señas son de mentira (Fernando, siempre; el abuelo, desde las 10 piedras). */
+export function haceSenasDeMentira(perfil: PerfilRival, piedrasMaximas: number): boolean {
+  const regla = perfil.senasDeMentira;
+  return Boolean(regla) && piedrasMaximas >= (regla!.desdePiedras ?? 0);
+}
+
+const DE_LA_DECISION: readonly DisparadorTic[] = ['farol', 'sospecha', 'ninguno'];
+
+/**
+ * Los tics con los que juega ahora, con lo que aciertan de verdad: si hace señas de mentira, las
+ * de sus cartas no pasan de `1 − proporcion`. `sinMentiras`: la Ristra de ajos, que las quita.
+ */
+export function ticsEnJuego(perfil: PerfilRival, piedrasMaximas: number, sinMentiras = false): DefinicionTic[] {
+  const tics = ticsActivos(perfil, piedrasMaximas);
+  if (sinMentiras || !haceSenasDeMentira(perfil, piedrasMaximas)) return tics;
+  const tope = 1 - perfil.senasDeMentira!.proporcion;
+  return tics.map((t) => (DE_LA_DECISION.includes(t.disparador) ? t : { ...t, fiabilidad: Math.min(t.fiabilidad, tope) }));
 }
 
 /**

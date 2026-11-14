@@ -35,7 +35,16 @@ export interface TicDisparado {
   verdadero: boolean;
 }
 
-type DisparadorDeCartas = Extract<DisparadorTic, 'pares' | 'duples' | 'juego' | 'treintaYUna' | 'manoFuerte'>;
+type DisparadorDeCartas = Extract<DisparadorTic, 'pares' | 'duples' | 'juego' | 'treintaYUna' | 'manoFuerte' | 'dosReyes' | 'dosAses' | 'medias'>;
+
+/** Las cinco señas del mus de parejas, de la que más vale a la que menos. */
+export const SENAS_FAMILIA = ['treintaYUna', 'duples', 'medias', 'dosReyes', 'dosAses'] as const;
+export type SenaFamilia = (typeof SENAS_FAMILIA)[number];
+
+/** La seña de lo mejor que lleva (la Garrota del abuelo), o `null` si no lleva nada que señalar. */
+export function mejorSena(cartas: readonly Carta[], modo: ModoReyes): SenaFamilia | null {
+  return SENAS_FAMILIA.find((sena) => cumpleConLasCartas(sena, cartas, modo)) ?? null;
+}
 
 /** Duples, medias, 31, tres reyes o tres pitos: algo fuerte en algún lance. */
 export function esManoFuerte(cartas: readonly Carta[], modo: ModoReyes): boolean {
@@ -57,6 +66,13 @@ export function cumpleConLasCartas(disparador: DisparadorDeCartas, cartas: reado
       return puntos(cartas, modo) === 31;
     case 'manoFuerte':
       return esManoFuerte(cartas, modo);
+    // Las señas de la familia.
+    case 'dosReyes':
+      return cartas.filter((c) => rango(c, modo) === (modo === 8 ? 7 : 9)).length >= 2;
+    case 'dosAses':
+      return cartas.filter((c) => rango(c, modo) === 0).length >= 2;
+    case 'medias':
+      return analizarPares(cartas, modo).tipo === 'medias';
   }
 }
 
