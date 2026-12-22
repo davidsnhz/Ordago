@@ -690,8 +690,8 @@ describe('los compañeros desbloqueados', () => {
     expect(momento(elegirPremio(g, 'raro'), 'resultado').resumen.nuevos).toEqual(['jubilado']);
   });
 
-  it('ganar al abuelo Pepe acaba la gira (hasta que estén las fiestas) y desbloquea al Afilador', () => {
-    let g: Gira = { ...enElMapa('fin'), arena: 2, nivel: 3, resultados: [null, null, null, null] };
+  it('ganar al tío Arturo acaba la gira (hasta que esté el casino) y desbloquea al Afilador', () => {
+    let g: Gira = { ...enElMapa('fin'), arena: 3, nivel: 3, resultados: [null, null, null, null] };
     g = seguirDesdeResultado(duelo(g, true));
     const fin = momento(elegirPremio(g, 'raro'), 'fin');
     expect(fin.victoria).toBe(true);

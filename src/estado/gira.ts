@@ -1,7 +1,7 @@
 import { CARA } from '../datos/cara';
 import { COMPANEROS, COMPANEROS_INICIALES, type IdCompanero } from '../datos/companeros';
 import { ARENAS, GIRA, NIVEL_JEFE, type IdAviso } from '../datos/gira';
-import { catalogoDe, esDeUnUso, OBJETOS, type IdObjeto } from '../datos/objetos';
+import { catalogoDe, esBaraja, esDeUnUso, OBJETOS, type IdObjeto } from '../datos/objetos';
 import type { IdRival } from '../datos/rivales';
 import { Azar, estadoDesdeSemilla, type EstadoAzar } from '../nucleo/azar';
 import { ErrorJugada, type PorLado } from '../nucleo/comun';
@@ -25,7 +25,15 @@ export interface Bolsa {
   unUso: IdObjeto[];
   /** Amuletos y objetos raros (2 huecos). */
   amuletos: IdObjeto[];
+  /** La baraja especial (1 hueco, aparte). Las giras de antes no lo traen. */
+  baraja?: IdObjeto | null;
 }
+
+/** Los huecos que se compran y se venden en la taberna (la baraja, no: es un premio). */
+export type HuecoBolsa = 'unUso' | 'amuletos';
+
+/** Todo lo que va puesto en el duelo: amuletos, raros y la baraja. */
+export const puestoEnLaBolsa = (bolsa: Bolsa): IdObjeto[] => [...bolsa.amuletos, ...(bolsa.baraja ? [bolsa.baraja] : [])];
 
 export type ResultadoNivel = 'ganado' | 'perdido';
 
@@ -205,9 +213,11 @@ export const esJefe = (nivel: number) => nivel === NIVEL_JEFE;
 export function empezarDuelo(gira: Gira): { gira: Gira; inicio: ResultadoPartida } {
   exigir(gira, 'mapa');
   const semilla = `${gira.semilla}/a${gira.arena}n${gira.nivel}i${gira.intento}`;
-  const inicio = nuevaPartida(semilla, rivalActual(gira), gira.cara, {
+  // «Se conocen de toda la vida»: Don Agapito le ha contado al tío Arturo que se te nota.
+  const cara = gira.pendiente.aviso === 'agapitoCuenta' ? Math.max(CARA.minimo, gira.cara - GIRA.caraPorAviso) : gira.cara;
+  const inicio = nuevaPartida(semilla, rivalActual(gira), cara, {
     companero: gira.companero,
-    amuletos: gira.bolsa.amuletos,
+    amuletos: puestoEnLaBolsa(gira.bolsa),
     fiesta: gira.pendiente.fiesta,
     aviso: gira.pendiente.aviso ?? null,
     sabido: ARENAS[gira.arena]?.todoSeCuenta ? (gira.familia ?? null) : null,
@@ -301,7 +311,7 @@ export function terminarDuelo(
   const nivel = jefe ? gira.nivel : gira.nivel + 1;
   const intento = jefe && !ganado ? gira.intento + 1 : 0;
   const siguiente: ResumenDuelo['siguiente'] = honra <= 0 ? 'fin' : jefe && ganado ? 'premio' : 'paradas';
-  const aviso = avisoDe(gira, ganado, duelo.marcador);
+  const aviso = avisoDe(gira, ganado, duelo.marcador, Boolean(partida.estadisticas.seTeNoto));
 
   const resumen: ResumenDuelo = {
     rival: partida.rivalId,
@@ -340,10 +350,13 @@ export function terminarDuelo(
 }
 
 /** Si la mano derecha del jefe, a la que acabas de ganar de sobra, va a contárselo. */
-function avisoDe(gira: Gira, ganado: boolean, marcador: PorLado<number>): IdAviso | null {
+function avisoDe(gira: Gira, ganado: boolean, marcador: PorLado<number>, seTeNoto: boolean): IdAviso | null {
   const aviso = ARENAS[gira.arena]?.aviso;
-  if (!aviso || !ganado || gira.nivel !== NIVEL_JEFE - 1) return null;
-  return marcador.jugador - marcador.rival >= aviso.ganandoPor ? aviso.id : null;
+  if (!aviso || gira.nivel !== NIVEL_JEFE - 1) return null;
+  // Don Agapito cuenta lo que ha visto, le ganes o no.
+  if (aviso.siSeTeNoto) return seTeNoto ? aviso.id : null;
+  if (!ganado) return null;
+  return marcador.jugador - marcador.rival >= (aviso.ganandoPor ?? 0) ? aviso.id : null;
 }
 
 /** Desde el resumen: al final (sin Honra) o al premio del jefe. Las paradas se eligen con `elegirParada`. */
@@ -437,7 +450,7 @@ export function comprar(gira: Gira, indice: number): Gira {
   return { ...gira, reales, bolsa, companero, momento: { tipo: 'taberna', oferta: { ...momento.oferta, cosas } } };
 }
 
-export function vender(gira: Gira, hueco: keyof Bolsa, indice: number): Gira {
+export function vender(gira: Gira, hueco: HuecoBolsa, indice: number): Gira {
   exigir(gira, 'taberna');
   const id = gira.bolsa[hueco][indice];
   if (!id) throw new ErrorJugada('No hay nada en ese hueco');
@@ -571,7 +584,10 @@ export function premioDisponible(gira: Gira, premio: Premio): boolean {
       return companeroDePremio(gira) !== null;
     case 'raro': {
       const raro = ARENAS[gira.arena]?.raro;
-      return !!raro && !gira.bolsa.amuletos.includes(raro) && gira.bolsa.amuletos.length < GIRA.huecos.amuletos;
+      if (!raro) return false;
+      // Las barajas van en su hueco, que es uno.
+      if (esBaraja(raro)) return !gira.bolsa.baraja;
+      return !gira.bolsa.amuletos.includes(raro) && gira.bolsa.amuletos.length < GIRA.huecos.amuletos;
     }
     case 'honra':
       return gira.honra < GIRA.honraMaxima;
@@ -596,7 +612,8 @@ export function elegirPremio(gira: Gira, premio: Premio): Gira {
     if (companero) reales += devolucionCompanero(companero);
     companero = companeroDePremio(gira);
   } else if (premio === 'raro') {
-    bolsa = { ...bolsa, amuletos: [...bolsa.amuletos, ARENAS[gira.arena]!.raro!] };
+    const raro = ARENAS[gira.arena]!.raro!;
+    bolsa = esBaraja(raro) ? { ...bolsa, baraja: raro } : { ...bolsa, amuletos: [...bolsa.amuletos, raro] };
   } else {
     honra += 1;
   }

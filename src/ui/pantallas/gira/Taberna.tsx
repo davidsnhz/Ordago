@@ -7,7 +7,7 @@ import {
   precioDe,
   precioDeVenta,
   precioOtraRonda,
-  type Bolsa,
+  type HuecoBolsa,
   type CosaEnVenta,
   type Gira,
   type OfertaTaberna,
@@ -19,7 +19,7 @@ import { Moneda, nombreCorto } from './Piezas';
 const T = ES.gira.taberna;
 
 /** Lo que está tocado: algo de las baldas (para comprar) o de tu bolsa (para vender). */
-type Seleccion = { de: 'balda'; indice: number } | { de: keyof Bolsa; indice: number } | null;
+type Seleccion = { de: 'balda'; indice: number } | { de: HuecoBolsa; indice: number } | null;
 
 const nombreDe = (cosa: CosaEnVenta) => (cosa.tipo === 'objeto' ? ES.objetos[cosa.id].nombre : ES.companeros[cosa.id].nombre);
 const cortoDe = (cosa: CosaEnVenta) => (cosa.tipo === 'objeto' ? ES.objetos[cosa.id].corto : `${T.companero.toLowerCase()}: ${ES.companeros[cosa.id].corto}`);
@@ -40,7 +40,7 @@ export function Taberna({
   gira: Gira;
   oferta: OfertaTaberna;
   onComprar: (indice: number) => void;
-  onVender: (hueco: keyof Bolsa, indice: number) => void;
+  onVender: (hueco: HuecoBolsa, indice: number) => void;
   onOtraRonda: () => void;
   onSalir: () => void;
 }) {
@@ -138,7 +138,7 @@ function Huecos({
   titulo: string;
   cosas: readonly (keyof typeof OBJETOS)[];
   total: number;
-  hueco: keyof Bolsa;
+  hueco: HuecoBolsa;
   seleccion: Seleccion;
   onTocar: (s: Seleccion) => void;
 }) {
@@ -182,7 +182,7 @@ function Ficha({
   seleccion: Seleccion;
   ronda: number;
   onComprar: (indice: number) => void;
-  onVender: (hueco: keyof Bolsa, indice: number) => void;
+  onVender: (hueco: HuecoBolsa, indice: number) => void;
   onOtraRonda: () => void;
 }) {
   const otra = (
@@ -241,7 +241,7 @@ function Ficha({
       <h4>{ES.objetos[id].nombre}</h4>
       <p>{ES.objetos[id].efecto}</p>
       <div className="fila-botones">
-        <BotonApuesta className="boton-apuesta--peque" onClick={() => onVender(seleccion.de as keyof Bolsa, seleccion.indice)}>
+        <BotonApuesta className="boton-apuesta--peque" onClick={() => onVender(seleccion.de as HuecoBolsa, seleccion.indice)}>
           {T.vender(precioDeVenta(id))}
         </BotonApuesta>
         {otra}

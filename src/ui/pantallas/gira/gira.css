@@ -681,6 +681,15 @@
   background-color: #8a3a2c;
 }
 
+/* Las fiestas: la plaza de tierra, de noche. */
+.mapa__suelo--fiestas {
+  background-color: #d9a86a;
+}
+
+.mapa__siguiente--casino {
+  background-color: #4a1f2c;
+}
+
 .mapa__rotulo {
   font-family: var(--letra-grito);
   font-size: 24px;

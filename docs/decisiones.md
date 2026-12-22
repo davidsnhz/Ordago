@@ -697,6 +697,24 @@ Lo que la ficha de la arena no decía y he decidido:
 - **Sin objetos nuevos en la taberna.** Los que quedan en el catálogo (Gaseosa, Agua del botijo, Caldo de la abuela, Gafas, Gorra…) piden cada uno su mecánica; van aparte.
 - **El Jubilado se desbloquea al entrar en la Montaña** (al ganar a Manolo, como antes) y **el Afilador, al ganar al abuelo**, que ahora es donde acaba la gira.
 
+## Las fiestas del pueblo (14 de noviembre de 2026)
+
+Lo que la ficha de la arena no decía y he decidido:
+
+- **«Se te nota» con los que te leen funciona igual que a 0:** en cuanto la Cara baja de su umbral (10 con Don Agapito, 20 con el tío Arturo) se te nota, y ya no se quita en ese duelo aunque la Cara suba. Es como estaba hecho para la Cara a 0, y así el Orujo no lo arregla de golpe.
+- **«Si con él se te notó»** es que el rival llegó a verte el pulso en algún lance (no basta con tener la Cara baja). Don Agapito lo cuenta ganes o pierdas, y vale para el primer duelo contra el tío Arturo, no para la revancha.
+- **Los 10 de Cara se quitan al sentarte**, sin bajar de 0, y solo en ese duelo: la Cara de la gira no cambia hasta que acaba.
+- **El tic del tío Arturo** sale con duples o con 31, y con nada más. Lo de «casi no hace tics» ya lo da tener uno solo.
+- **La Baraja del concurso:**
+  - va en un hueco nuevo, de una sola baraja, que no se compra ni se vende en la taberna (hoy solo hay esta);
+  - enseña las dos cartas de arriba del mazo; la que no eliges va al fondo;
+  - si tiras varias cartas, la elegida es la primera que robas, y las demás salen del mazo como siempre;
+  - una vez por mano, aunque haya varias rondas de mus;
+  - si en el mazo no quedan cartas de sobra para robar sin rebarajar, esa vez no se ofrece.
+- **Don Francisco, más duro.** Era un rival de los cinco primeros, medido a 20 piedras. A 30, y de segundo de la cuarta arena, se le ganaba el 70 %: su manía de envidar siempre a la Chica regala piedras. Probé a que guardara también las parejas (66 %) y a subirle la agresividad a 7 (49 %). Me quedo con las dos cosas. Cambia también en el duelo suelto.
+- **Cómo descartan** Don Agapito y el tío Arturo (no venía): guardan reyes y parejas, y a veces cortan de farol (1 de cada 10 y 3 de cada 20).
+- **El Afilador se desbloquea ahora al ganar al tío Arturo**, que es donde acaba la gira.
+
 ## Dudas para fases posteriores
 
 No afectan a lo hecho. Se resolverán al llegar a su fase, preguntando antes. Cada una lleva una propuesta, explicada con un ejemplo en el documento de diseño («Preguntas abiertas»).

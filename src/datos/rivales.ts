@@ -19,6 +19,8 @@ export type IdRival =
   | 'maria'
   | 'fernando'
   | 'pepe'
+  | 'agapito'
+  | 'arturo'
   | 'ruperto'
   | 'engracia'
   | 'anselmo'
@@ -28,7 +30,7 @@ export type IdRival =
   | 'vecino';
 
 /** Todos los rivales, en el orden de la gira (la lista de los duelos sueltos). */
-export const ORDEN_RIVALES: IdRival[] = ['lucia', 'dani', 'ruben', 'chema', 'tono', 'ruperto', 'fulgencio', 'manolo', 'martina', 'maria', 'fernando', 'pepe', 'engracia', 'anselmo', 'bonifacio'];
+export const ORDEN_RIVALES: IdRival[] = ['lucia', 'dani', 'ruben', 'chema', 'tono', 'ruperto', 'fulgencio', 'manolo', 'martina', 'maria', 'fernando', 'pepe', 'engracia', 'anselmo', 'agapito', 'arturo', 'bonifacio'];
 
 /** De 0 a 10 (tabla «Los 5 rivales» del documento). */
 export interface ParametrosRival {
@@ -69,7 +71,20 @@ export interface EstiloMus {
  *   su Cara está baja).
  * - `ninguno`: un tic falso para despistar, que no significa nada.
  */
-export type DisparadorTic = 'pares' | 'duples' | 'juego' | 'treintaYUna' | 'manoFuerte' | 'dosReyes' | 'dosAses' | 'medias' | 'farol' | 'sospecha' | 'ninguno';
+export type DisparadorTic =
+  | 'pares'
+  | 'duples'
+  | 'juego'
+  | 'treintaYUna'
+  | 'manoFuerte'
+  | 'dosReyes'
+  | 'dosAses'
+  | 'medias'
+  /** El tío Arturo: solo se le escapa con lo mejor. */
+  | 'duplesOTreintaYUna'
+  | 'farol'
+  | 'sospecha'
+  | 'ninguno';
 
 export interface DefinicionTic {
   id: string;
@@ -111,6 +126,11 @@ export interface PerfilRival {
    * `1 − proporcion`. Fernando, siempre; el abuelo, desde que alguien llega a `desdePiedras`.
    */
   senasDeMentira?: { proporcion: number; desdePiedras?: number };
+  /**
+   * Don Agapito y el tío Arturo: te leen. Con ellos se te nota el pulso con la Cara por debajo
+   * de esto, no solo a 0.
+   */
+  teLee?: { caraPorDebajoDe: number };
   /** Dani: pide mus siempre la primera vez de cada mano. */
   pideMusSiempre?: true;
   /** Toño: corta siempre el mus, para volver a la barra. */
@@ -288,6 +308,28 @@ export const RIVALES: Record<IdRival, PerfilRival> = {
     senasDeMentira: { proporcion: 0.5, desdePiedras: 10 },
   },
 
+  // ——— Las fiestas del pueblo (arena 4); Doña Ignacia y Don Francisco están con los cinco de abajo ———
+  agapito: {
+    id: 'agapito',
+    // El maestro jubilado: metódico y observador. Ha aprendido del tío Arturo a leer a la gente.
+    parametros: { agresividad: 5, faroleo: 4, miedoOrdago: 6, memoria: 7, ojo: 8 },
+    mus: { corta: [...CORTES_COMUNES], guarda: ['reyes', 'parejas'], farolDeCorte: 0.1 },
+    tics: [
+      { id: 'subeGafas', disparador: 'juego', fiabilidad: 0.7, lances: ['juego'] },
+      { id: 'atusaBigote', disparador: 'farol', fiabilidad: 0.7, lances: TODOS },
+    ],
+    teLee: { caraPorDebajoDe: 10 },
+  },
+  arturo: {
+    id: 'arturo',
+    // El campeón de las fiestas: casi no se le ve nada y él lo ve todo.
+    parametros: { agresividad: 6, faroleo: 6, miedoOrdago: 7, memoria: 8, ojo: 9 },
+    mus: { corta: [...CORTES_COMUNES, 'tresPitos'], guarda: ['reyes', 'parejas'], farolDeCorte: 0.15 },
+    // «Cara de piedra»: un solo tic, y solo con lo mejor.
+    tics: [{ id: 'mediaSonrisa', disparador: 'duplesOTreintaYUna', fiabilidad: 0.9, lances: ['pares', 'juego'] }],
+    teLee: { caraPorDebajoDe: 20 },
+  },
+
   // ——— Los cinco que ya estaban (el bar, las fiestas y el casino) ———
   ruperto: {
     id: 'ruperto',
@@ -311,9 +353,9 @@ export const RIVALES: Record<IdRival, PerfilRival> = {
   },
   anselmo: {
     id: 'anselmo',
-    parametros: { agresividad: 5, faroleo: 5, miedoOrdago: 5, memoria: 7, ojo: 5 },
+    parametros: { agresividad: 7, faroleo: 5, miedoOrdago: 5, memoria: 7, ojo: 5 },
     // Busca la Chica y el Juego.
-    mus: { corta: [...CORTES_COMUNES, 'tresPitos'], guarda: ['ases'], farolDeCorte: 0 },
+    mus: { corta: [...CORTES_COMUNES, 'tresPitos'], guarda: ['ases', 'parejas'], farolDeCorte: 0 },
     tics: TICS_ANSELMO,
     siempreEnvidaA: ['chica'],
     penitencia: { piedras: 1 },

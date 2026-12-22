@@ -35,7 +35,7 @@ export interface TicDisparado {
   verdadero: boolean;
 }
 
-type DisparadorDeCartas = Extract<DisparadorTic, 'pares' | 'duples' | 'juego' | 'treintaYUna' | 'manoFuerte' | 'dosReyes' | 'dosAses' | 'medias'>;
+type DisparadorDeCartas = Extract<DisparadorTic, 'pares' | 'duples' | 'juego' | 'treintaYUna' | 'manoFuerte' | 'dosReyes' | 'dosAses' | 'medias' | 'duplesOTreintaYUna'>;
 
 /** Las cinco señas del mus de parejas, de la que más vale a la que menos. */
 export const SENAS_FAMILIA = ['treintaYUna', 'duples', 'medias', 'dosReyes', 'dosAses'] as const;
@@ -73,6 +73,8 @@ export function cumpleConLasCartas(disparador: DisparadorDeCartas, cartas: reado
       return cartas.filter((c) => rango(c, modo) === 0).length >= 2;
     case 'medias':
       return analizarPares(cartas, modo).tipo === 'medias';
+    case 'duplesOTreintaYUna':
+      return analizarPares(cartas, modo).tipo === 'duples' || puntos(cartas, modo) === 31;
   }
 }
 

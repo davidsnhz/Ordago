@@ -67,6 +67,10 @@ export interface ExtrasPartida {
   apuntesUsados: boolean;
   /** La Garrota del abuelo ya se ha usado en este duelo. Las partidas de antes no lo traen. */
   garrotaUsada?: boolean;
+  /** La Baraja del concurso: la mano en que ya has elegido carta (0 si no). */
+  barajaMano?: number;
+  /** La Baraja del concurso: vas a descartar estas y eliges cuál de las dos del mazo te quedas. */
+  eligeCarta?: { descartes: Carta[]; opciones: [Carta, Carta] } | null;
   /** El Lazarillo te ha enseñado esta carta del rival en esta mano. */
   cartaEnsenada: { mano: number; carta: Carta } | null;
   /** La Recaudadora: si ganas el próximo órdago, cobras el triple. */
@@ -107,6 +111,8 @@ export interface Estadisticas {
   lancesPerdidos?: number;
   /** Tratos de Aurelio que has aceptado (para desbloquear al Militar). */
   tratosAceptados?: number;
+  /** Se te ha notado el pulso en este duelo (lo que Don Agapito le cuenta al tío Arturo). */
+  seTeNoto?: boolean;
 }
 
 export interface Partida {
@@ -138,7 +144,9 @@ export type EfectoUsado =
   | { tipo: 'monaguillo' | 'veterano' | 'maruja' | 'militar' }
   | { tipo: 'afilador'; lance: Lance }
   /** La Garrota del abuelo: la seña de lo mejor que lleva el rival (`null`: nada que señalar). */
-  | { tipo: 'garrota'; sena: SenaFamilia | null };
+  | { tipo: 'garrota'; sena: SenaFamilia | null }
+  /** La Baraja del concurso: la carta que te has quedado. */
+  | { tipo: 'baraja'; carta: Carta };
 
 /** Lo que ha pasado con una acción, para que la interfaz lo enseñe. */
 export interface Novedades {
@@ -171,6 +179,8 @@ export interface Novedades {
   senasFalsas: boolean;
   /** La familia, al empezar el duelo: cuántos faroles tuyos sabe ya. */
   sabido: number | null;
+  /** El rival te acaba de calar (Don Agapito, el tío Arturo): desde ahora se te nota. */
+  teCala: boolean;
 }
 
 export interface ResultadoPartida {
@@ -196,7 +206,14 @@ const sinNovedades = (): Novedades => ({
   chisme: null,
   senasFalsas: false,
   sabido: null,
+  teCala: false,
 });
+
+/** Si con este rival ya se te nota el pulso: con la Cara a 0, o antes con los que te leen. */
+export function seTeVe(rival: IdRival, cara: number): boolean {
+  const { teLee } = RIVALES[rival];
+  return cara <= CARA.minimo || (teLee !== undefined && cara < teLee.caraPorDebajoDe);
+}
 
 export function extrasVacios(): ExtrasPartida {
   return {
@@ -284,7 +301,7 @@ export function nuevaPartida(
     memoria: { ...memoriaInicial(), envitesJugador: trae.sabido?.envites ?? 0, farolesDescubiertos: trae.sabido?.faroles ?? 0 },
     azarIA: estadoDesdeSemilla(`${semilla}/ia`),
     caraJugador: cara,
-    expuesto: cara <= CARA.minimo,
+    expuesto: seTeVe(rivalId, cara),
     extras,
     estadisticas: estadisticasVacias(),
     ticsDeLaMano: [],
@@ -295,11 +312,20 @@ export function nuevaPartida(
 
 /** Le toca al rival (salvo si ha querido tu órdago y el Afilador está eligiendo el lance). */
 export function leTocaAlRival(partida: Partida): boolean {
-  return partida.duelo.fase !== 'finDuelo' && partida.duelo.turno === 'rival' && !partida.extras.ordagoEnVilo;
+  return partida.duelo.fase !== 'finDuelo' && partida.duelo.turno === 'rival' && !partida.extras.ordagoEnVilo && !partida.extras.eligeCarta;
 }
 
 export function jugarJugador(partida: Partida, accion: AccionDuelo): ResultadoPartida {
   if ('lado' in accion && accion.lado !== 'jugador') throw new ErrorJugada('El jugador solo puede jugar por sí mismo');
+  if (partida.extras.eligeCarta) throw new ErrorJugada('Antes hay que elegir la carta de la Baraja del concurso');
+  // La Baraja del concurso: una vez por mano, al descartarte, ves dos cartas del mazo y eliges una.
+  if (accion.tipo === 'descartar' && puedeElegirCarta(partida, accion.cartas.length)) {
+    const [una, otra] = partida.duelo.mazo.cartas;
+    return {
+      partida: { ...partida, extras: { ...partida.extras, eligeCarta: { descartes: [...accion.cartas], opciones: [una!, otra!] } } },
+      novedades: sinNovedades(),
+    };
+  }
   const azar = new Azar(partida.azarIA);
   const { estado, eventos } = aplicarAccion(partida.duelo, accion, modificadoresDe(partida, azar.siguiente()));
   return ofendePorOrdagoTemprano(partida, accion, procesar({ ...partida, duelo: estado }, eventos, azar, { marcadorAntes: partida.duelo.marcador }));
@@ -411,7 +437,9 @@ export function jugarRival(partida: Partida): ResultadoPartida {
     seTeNota: senal === 'seNota',
     marcadorAntes: duelo.marcador,
   });
-  return sombra ? { ...r, novedades: { ...r.novedades, sombra } } : r;
+  const conSombra = sombra ? { ...r, novedades: { ...r.novedades, sombra } } : r;
+  // Si se te ha notado, queda apuntado (Don Agapito se lo cuenta al tío Arturo).
+  return senal === 'seNota' ? { ...conSombra, partida: { ...conSombra.partida, estadisticas: { ...conSombra.partida.estadisticas, seTeNoto: true } } } : conSombra;
 }
 
 /** El «tic» del Monaguillo: el retrato se oscurece cuando el rival abre de farol. */
@@ -443,10 +471,38 @@ export function resolverOrdago(partida: Partida, lance: Lance | null): Resultado
   return cambia ? { ...r, novedades: { ...r.novedades, efecto: { tipo: 'afilador', lance } } } : r;
 }
 
+/** Si la Baraja del concurso deja elegir ahora: la llevas, no la has usado en esta mano y quedan cartas para robar sin rebarajar. */
+function puedeElegirCarta(partida: Partida, descartas: number): boolean {
+  const { extras, duelo } = partida;
+  return (
+    extras.amuletos.includes('barajaConcurso') &&
+    extras.barajaMano !== duelo.numeroMano &&
+    duelo.fase === 'descarte' &&
+    duelo.turno === 'jugador' &&
+    duelo.mazo.cartas.length >= Math.max(2, descartas + 1)
+  );
+}
+
+/**
+ * La Baraja del concurso: te quedas `elegida` (una de las dos que has visto) y la otra va al
+ * fondo del mazo. Después se hace el descarte que habías pedido: la elegida es la primera que robas.
+ */
+export function resolverBaraja(partida: Partida, elegida: Carta): ResultadoPartida {
+  const pendiente = partida.extras.eligeCarta;
+  if (!pendiente) throw new ErrorJugada('No hay ninguna carta que elegir');
+  const otra = pendiente.opciones.find((c) => !mismaCarta(c, elegida));
+  if (!otra || !pendiente.opciones.some((c) => mismaCarta(c, elegida))) throw new ErrorJugada('Esa carta no es una de las dos');
+  const resto = partida.duelo.mazo.cartas.filter((c) => !pendiente.opciones.some((o) => mismaCarta(o, c)));
+  const duelo: EstadoDuelo = { ...partida.duelo, mazo: { ...partida.duelo.mazo, cartas: [elegida, ...resto, otra] } };
+  const sigue: Partida = { ...partida, duelo, extras: { ...partida.extras, eligeCarta: null, barajaMano: duelo.numeroMano } };
+  const r = jugarJugador(sigue, { tipo: 'descartar', lado: 'jugador', cartas: pendiente.descartes });
+  return { ...r, novedades: { ...r.novedades, efecto: { tipo: 'baraja', carta: elegida } } };
+}
+
 /** Para probar (modo de depuración): cambia la Cara a mano. */
 export function ajustarCara(partida: Partida, delta: number): Partida {
   const caraJugador = Math.max(CARA.minimo, Math.min(CARA.maximo, partida.caraJugador + delta));
-  return { ...partida, caraJugador, expuesto: partida.expuesto || caraJugador <= CARA.minimo };
+  return { ...partida, caraJugador, expuesto: partida.expuesto || seTeVe(partida.rivalId, caraJugador) };
 }
 
 // ——— La bolsa: objetos y la seña del compañero ———
@@ -945,7 +1001,7 @@ function procesar(
       memoria,
       azarIA: azar.estado(),
       caraJugador,
-      expuesto: partida.expuesto || caraJugador <= CARA.minimo,
+      expuesto: partida.expuesto || seTeVe(partida.rivalId, caraJugador),
       extras,
       estadisticas,
       ticsDeLaMano,
@@ -963,6 +1019,8 @@ function procesar(
       medalla,
       seAchispa,
       senasFalsas,
+      // Te cala antes de que la Cara llegue a 0.
+      teCala: !partida.expuesto && caraJugador > CARA.minimo && seTeVe(partida.rivalId, caraJugador) && duelo.fase !== 'finDuelo',
     },
   };
 }

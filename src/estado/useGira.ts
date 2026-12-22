@@ -20,7 +20,7 @@ import {
   terminarDuelo,
   vender,
   volverAlMapa,
-  type Bolsa,
+  type HuecoBolsa,
   type Gira,
   type Parada,
   type Premio,
@@ -134,7 +134,7 @@ export function useGira(inicial: Gira) {
     parada: (p: Parada) => paso((g) => elegirParada(g, p)),
     alMapa: () => paso(volverAlMapa),
     comprar: (indice: number) => paso((g) => comprar(g, indice)),
-    vender: (hueco: keyof Bolsa, indice: number) => paso((g) => vender(g, hueco, indice)),
+    vender: (hueco: HuecoBolsa, indice: number) => paso((g) => vender(g, hueco, indice)),
     otraRonda: () => paso(otraRonda),
     responderPlaza: responder,
     terminarCalle: (partida: Partida) => {

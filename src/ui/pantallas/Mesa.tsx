@@ -7,6 +7,7 @@ import {
   cartasDelRivalALaVista,
   puedeUsarObjeto,
   puedeUsarSena,
+  resolverBaraja,
   resolverOrdago,
   senasQueQuedan,
   usarObjeto,
@@ -249,6 +250,9 @@ export function Mesa({ modo }: { modo: ModoMesa }) {
           onSalir={modo.onSalir}
           nuevos={nuevos}
         />
+        {partida.extras.eligeCarta && (
+          <PanelBaraja opciones={partida.extras.eligeCarta.opciones} onElegir={(carta) => aplicar((p) => resolverBaraja(p, carta))} />
+        )}
         {partida.extras.ordagoEnVilo && duelo.lanceActual && (
           <PanelAfilador cantado={duelo.lanceActual} onElegir={(lance) => aplicar((p) => resolverOrdago(p, lance))} />
         )}
@@ -300,6 +304,7 @@ function EstadoDelRival({ partida }: { partida: Partida }) {
     animo === 'arrugado' ? { texto: M.arrugado, ayuda: M.ayudaArrugado } : null,
     duelo.fase !== 'finDuelo' && estaAchispado(perfil, duelo.numeroMano, Boolean(partida.extras.aviso)) ? { texto: M.achispado, ayuda: M.ayudaAchispado } : null,
     duelo.fase !== 'finDuelo' && partida.extras.mozaMano === duelo.numeroMano ? { texto: M.distraido, ayuda: M.ayudaDistraido } : null,
+    duelo.fase !== 'finDuelo' && perfil.teLee ? { texto: M.teLee, ayuda: M.ayudaTeLee(perfil.teLee.caraPorDebajoDe) } : null,
     duelo.fase !== 'finDuelo' && !partida.extras.amuletos.includes('ristra') && haceSenasDeMentira(perfil, Math.max(duelo.marcador.jugador, duelo.marcador.rival))
       ? { texto: M.senasFalsas, ayuda: M.ayudaSenasFalsas(Math.round(perfil.senasDeMentira!.proporcion * 100)) }
       : null,
@@ -628,7 +633,7 @@ function PanelBolsa({
   onCerrar: () => void;
 }) {
   const { companero } = partida.extras;
-  const cosas = [...bolsa.unUso, ...bolsa.amuletos];
+  const cosas = [...bolsa.unUso, ...bolsa.amuletos, ...(bolsa.baraja ? [bolsa.baraja] : [])];
   return (
     <div className="mesa__velo mesa__velo--bolsa" onClick={onCerrar}>
       <div className="panel panel--sombra bolsa" role="dialog" aria-modal="true" aria-label={G.bolsa.titulo} onClick={(e) => e.stopPropagation()}>
@@ -671,6 +676,26 @@ function PanelBolsa({
           );
         })}
         {cosas.length === 0 && <p className="bolsa__vacia">{G.bolsa.vacia}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** La Baraja del concurso: al descartarte ves dos cartas del mazo y te quedas una. */
+function PanelBaraja({ opciones, onElegir }: { opciones: readonly Carta[]; onElegir: (carta: Carta) => void }) {
+  const B = G.baraja;
+  return (
+    <div className="mesa__velo mesa__velo--encima">
+      <div className="panel panel--sombra final" role="dialog" aria-modal="true" aria-label={B.titulo}>
+        <div className="final__titulo">{B.titulo}</div>
+        <div className="final__motivo">{B.texto}</div>
+        <div className="baraja__opciones">
+          {opciones.map((carta) => (
+            <button key={idCarta(carta)} type="button" className="baraja__opcion" aria-label={B.quedarse(cartaCorta(carta))} onClick={() => onElegir(carta)}>
+              <CartaVista carta={carta} className="carta--mano" />
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

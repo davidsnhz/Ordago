@@ -1051,6 +1051,27 @@
   color: var(--tachado);
 }
 
+/* La Baraja del concurso: las dos cartas entre las que eliges. */
+.baraja__opciones {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.baraja__opcion {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.baraja__opcion:focus-visible,
+.baraja__opcion:hover {
+  outline: 4px solid var(--gualda);
+  outline-offset: 3px;
+}
+
 /* El Afilador: a qué lance va el órdago que te han querido. */
 .afilador__lances {
   display: flex;

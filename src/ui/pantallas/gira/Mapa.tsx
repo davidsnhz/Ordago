@@ -125,6 +125,28 @@ export function Mapa({ gira, onJugar, onLibreta, onSalir }: { gira: Gira; onJuga
 
 /** El edificio de cada arena, con formas planas hasta que esté su dibujo. */
 function Fachada({ arena }: { arena: IdArena }) {
+  // La carpa del concurso: lona a rayas, banderines y farolillos.
+  if (arena === 'fiestas')
+    return (
+      <svg className="mapa__edificio" viewBox="0 0 330 120" aria-hidden="true">
+        <g stroke="#231915" strokeWidth="3">
+          <path d="M30 60 L165 8 L300 60 Z" fill="#f2e8d2" />
+          <path d="M75 43 L165 8 L120 60 H75 Z M165 8 L210 60 H165 Z M255 43 L300 60 H255 Z" fill="#b02a1e" strokeWidth="2.5" />
+          <rect x="44" y="60" width="242" height="60" fill="#e7dcc0" />
+          <path d="M132 120 V84 a33 33 0 0 1 66 0 V120" fill="#8c5629" />
+          <line x1="165" y1="8" x2="165" y2="-2" />
+        </g>
+        <g stroke="#231915" strokeWidth="2">
+          <path d="M6 30 Q60 52 110 30 M220 30 Q270 52 324 30" fill="none" />
+          <circle cx="30" cy="40" r="6" fill="#e3a72f" />
+          <circle cx="58" cy="45" r="6" fill="#b02a1e" />
+          <circle cx="86" cy="40" r="6" fill="#2c54a0" />
+          <circle cx="244" cy="40" r="6" fill="#2c54a0" />
+          <circle cx="272" cy="45" r="6" fill="#e3a72f" />
+          <circle cx="300" cy="40" r="6" fill="#b02a1e" />
+        </g>
+      </svg>
+    );
   // La casa de piedra de la familia: tejado a dos aguas con nieve, chimenea con humo y dos ventanas encendidas.
   if (arena === 'montana')
     return (

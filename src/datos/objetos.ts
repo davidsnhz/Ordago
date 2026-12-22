@@ -19,10 +19,14 @@ export type IdObjeto =
   | 'hucha'
   | 'navaja'
   | 'jarraManolo'
-  | 'garrota';
+  | 'garrota'
+  | 'barajaConcurso';
 
-/** Bebidas (te ayudan) y jugarretas (fastidian al rival) se gastan; amuletos y raros duran toda la gira. */
-export type TipoObjeto = 'bebida' | 'jugarreta' | 'amuleto' | 'raro';
+/**
+ * Bebidas (te ayudan) y jugarretas (fastidian al rival) se gastan; amuletos y raros duran toda la
+ * gira. Las barajas van en su propio hueco (uno) y también duran toda la gira.
+ */
+export type TipoObjeto = 'bebida' | 'jugarreta' | 'amuleto' | 'raro' | 'baraja';
 
 export interface DefinicionObjeto {
   id: IdObjeto;
@@ -58,6 +62,9 @@ export const OBJETOS: Record<IdObjeto, DefinicionObjeto> = {
   jarraManolo: { id: 'jarraManolo', tipo: 'raro', precio: 10, siemprePuesto: true },
   // La Garrota del abuelo: una vez por duelo, el rival hace la seña de lo mejor que lleva. Se usa.
   garrota: { id: 'garrota', tipo: 'raro', precio: 10 },
+  // La Baraja del concurso (el premio del tío Arturo): una vez por mano, al descartarte, ves dos
+  // cartas del mazo y eliges cuál te quedas. Va en el hueco de baraja.
+  barajaConcurso: { id: 'barajaConcurso', tipo: 'baraja', precio: 12 },
 };
 
 /** Lo que puede salir a la venta en la taberna (los raros, no). */
@@ -81,7 +88,10 @@ const CATALOGO_TABERNA: readonly IdObjeto[] = [
 export const catalogoDe = (arena: number): readonly IdObjeto[] => CATALOGO_TABERNA.filter((id) => (OBJETOS[id].desdeArena ?? 0) <= arena);
 
 /** Lo que no se usa: hace su efecto solo. */
-export const vaSiemprePuesto = (id: IdObjeto): boolean => OBJETOS[id].tipo === 'amuleto' || Boolean(OBJETOS[id].siemprePuesto);
+export const vaSiemprePuesto = (id: IdObjeto): boolean => OBJETOS[id].tipo === 'amuleto' || OBJETOS[id].tipo === 'baraja' || Boolean(OBJETOS[id].siemprePuesto);
+
+/** Las barajas no ocupan hueco de amuleto: van en el suyo. */
+export const esBaraja = (id: IdObjeto): boolean => OBJETOS[id].tipo === 'baraja';
 
 /** Bebidas y jugarretas: van en los huecos de un uso y se gastan al usarlas. */
 export const esDeUnUso = (id: IdObjeto): boolean => OBJETOS[id].tipo === 'bebida' || OBJETOS[id].tipo === 'jugarreta';

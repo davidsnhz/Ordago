@@ -1,4 +1,5 @@
 import type { AccionEnvite } from '../nucleo/apuestas';
+import type { Carta } from '../nucleo/carta';
 import type { Lado } from '../nucleo/comun';
 import { cambiosDeCara } from '../nucleo/cara';
 import type { EventoDuelo } from '../nucleo/eventos';
@@ -65,6 +66,9 @@ const LINEAS_ACTA = 40;
 const M = ES.mesa;
 
 export const textosDe = (partida: Partida): TextosRival => ES.rivales[partida.rivalId];
+
+/** «el rey de oros», «la sota de copas». */
+const conArticulo = (carta: Carta) => `${carta.numero === 10 ? 'la' : 'el'} ${nombreCarta(carta).toLowerCase()}`;
 
 export function mesaInicial(partida: Partida): EstadoMesa {
   const { saludo } = textosDe(partida);
@@ -207,6 +211,7 @@ export function aplicarNovedades(previo: EstadoMesa, { partida, novedades }: Res
   }
   if (novedades.aviso) avisa(ES.gira.avisos[novedades.aviso].mesa);
   if (novedades.sabido) avisa(ES.gira.narra.sabido(textos.nombre, novedades.sabido));
+  if (novedades.teCala) avisa(ES.gira.narra.teCala(textos.nombre));
   if (novedades.senasFalsas) {
     dice('rival', M.narra.senasFalsas(textos.nombre), textos.frases.senasFalsas);
     avisa(M.acta.senasFalsas);
@@ -233,6 +238,7 @@ export function aplicarNovedades(previo: EstadoMesa, { partida, novedades }: Res
     if (e.tipo === 'chato') avisa(N.chato(textos.nombre));
     if (e.tipo === 'conversacion') avisa(N.conversacion(textos.nombre));
     if (e.tipo === 'apuntes') avisa(N.apuntes);
+    if (e.tipo === 'baraja') avisa(N.baraja(conArticulo(e.carta)), 'jugador');
     if (e.tipo === 'garrota') avisa(e.sena ? N.garrota(textos.nombre, ES.gira.senas[e.sena].gesto, ES.gira.senas[e.sena].lleva) : N.garrotaNada(textos.nombre));
     if (e.tipo === 'lazarillo') avisa(N.lazarillo(textos.nombre, nombreCarta(e.carta).toLowerCase()));
     if (e.tipo === 'recaudadora') avisa(N.recaudadora);
@@ -240,7 +246,7 @@ export function aplicarNovedades(previo: EstadoMesa, { partida, novedades }: Res
     if (e.tipo === 'cafePuchero') avisa(N.cafePuchero, 'jugador');
     if (e.tipo === 'invitarRonda') avisa(N.invitarRonda(textos.nombre));
     if (e.tipo === 'pelota') avisa(N.pelota(textos.nombre));
-    if (e.tipo === 'tahur') avisa(N.tahur(nombreCarta(e.sale).toLowerCase(), nombreCarta(e.entra).toLowerCase()), 'jugador');
+    if (e.tipo === 'tahur') avisa(N.tahur(conArticulo(e.sale), conArticulo(e.entra)), 'jugador');
     if (e.tipo === 'jubilado') avisa(N.jubilado(textos.nombre, e.tieneJuego));
     if (e.tipo === 'moza') avisa(N.moza(textos.nombre, e.estaMano));
     if (e.tipo === 'monaguillo') avisa(N.monaguillo);

@@ -2,17 +2,19 @@ import type { IdObjeto } from './objetos';
 import type { IdRival } from './rivales';
 
 /** Lo que un secuaz le cuenta a su jefe (docs/gira.md, «En la gira»). */
-export type IdAviso = 'rubenAvisa' | 'aurelioInvita';
+export type IdAviso = 'rubenAvisa' | 'aurelioInvita' | 'agapitoCuenta';
 
 export interface AvisoAlJefe {
   id: IdAviso;
   /** Hay que ganarle a la mano derecha del jefe por estas piedras o más. */
-  ganandoPor: number;
+  ganandoPor?: number;
+  /** O bien: basta con que se te haya notado el pulso jugando contra ella, ganes o pierdas. */
+  siSeTeNoto?: true;
 }
 
 /**
  * La gira (docs/gira.md): cinco arenas de cuatro niveles (tres secuaces y su jefe). De momento
- * están la facultad, el bar y la Montaña Palentina; la siguiente se ve en el mapa, cerrada.
+ * están la facultad, el bar, la Montaña Palentina y las fiestas; la siguiente se ve en el mapa, cerrada.
  */
 
 export type IdArena = 'facultad' | 'bar' | 'montana' | 'fiestas' | 'casino';
@@ -36,7 +38,7 @@ export const ARENAS: readonly Arena[] = [
   { id: 'facultad', niveles: ['lucia', 'dani', 'ruben', 'chema'], raro: 'apuntesChema', aviso: { id: 'rubenAvisa', ganandoPor: 10 } },
   { id: 'bar', niveles: ['tono', 'ruperto', 'fulgencio', 'manolo'], raro: 'jarraManolo', aviso: { id: 'aurelioInvita', ganandoPor: 1 } },
   { id: 'montana', niveles: ['martina', 'maria', 'fernando', 'pepe'], raro: 'garrota', todoSeCuenta: true },
-  { id: 'fiestas', niveles: null, raro: null },
+  { id: 'fiestas', niveles: ['engracia', 'anselmo', 'agapito', 'arturo'], raro: 'barajaConcurso', aviso: { id: 'agapitoCuenta', siSeTeNoto: true } },
   { id: 'casino', niveles: null, raro: null },
 ];
 
@@ -61,6 +63,8 @@ export const GIRA = {
   porFarol: 1,
   porOrdago: 5,
   recaudadora: { porDuelo: 2, multiplicaOrdago: 3 },
+  /** «Se conocen de toda la vida»: si Don Agapito le cuenta al tío Arturo que se te nota, empiezas con esta Cara de menos. */
+  caraPorAviso: 10,
   /** La era: lo que sube la Cara al descansar. */
   era: 20,
   taberna: {

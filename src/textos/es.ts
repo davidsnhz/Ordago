@@ -322,6 +322,54 @@ const RIVALES: Record<IdRival, TextosRival> = {
     significadoTics: { muerdeLabio: 'lleva dos reyes o más', sacaLengua: 'lleva dos ases o más', tuerceBoca: 'lleva medias', levantaCejas: 'lleva duples', guinaOjo: 'lleva 31' },
   },
 
+  // ——— Las fiestas del pueblo (Doña Ignacia y Don Francisco están con los cinco de abajo) ———
+  agapito: {
+    nombre: 'Don Agapito',
+    etiqueta: 'DON AGAPITO',
+    titulo: 'Don Agapito, el Maestro',
+    comarca: 'Las fiestas del pueblo',
+    saludo: { accion: 'TE LEE', frase: '«Cuarenta años de maestro. Sé cuándo alguien no ha hecho los deberes.»' },
+    frases: {
+      mus: ['«Mus. Con orden.»', '«Mus, y atienda.»'],
+      corto: ['«Corto. Apunte.»', '«No hay mus. Siéntese bien.»'],
+      descarte: ['«Estas, suspendidas.»', '«Fuera. No llegan al aprobado.»'],
+      paso: ['«Paso. Continúe.»', '«Paso, y le observo.»'],
+      envido: ['«Envido. A ver esa lección.»', '«Envido. ¿Ha estudiado?»'],
+      mas: ['«Más. Eso está mal planteado.»', '«Subo. Repítalo, por favor.»'],
+      quiero: ['«Quiero. Enséñeme el cuaderno.»', '«Lo quiero. A la pizarra.»'],
+      noQuiero: ['«No quiero. Aprobado, por esta vez.»', '«Esa se la apunto.»'],
+      ordago: ['«¡Órdago! Y esto entra en el examen.»'],
+      declara: ['«Lo que pone en el libro.»'],
+      gana: '«Suspenso. Vuelva en septiembre.»',
+      pierde: '«Notable. Ahora, con Arturo, no se me ponga nervioso.»',
+    },
+    tics: { subeGafas: 'se sube las gafas', atusaBigote: 'se atusa el bigote' },
+    significadoTics: { subeGafas: 'lleva juego', atusaBigote: 'está faroleando' },
+  },
+  arturo: {
+    nombre: 'Arturo',
+    etiqueta: 'EL TÍO ARTURO',
+    titulo: 'El tío Arturo, el Campeón',
+    comarca: 'Las fiestas del pueblo',
+    saludo: { accion: 'CARA DE PIEDRA', frase: '«Siéntate, chaval, que no muerdo. Pero te voy a ganar.»' },
+    frases: {
+      mus: ['«Mus.»', '«Mus, chaval.»'],
+      corto: ['«Corto.»', '«Con estas voy.»'],
+      descarte: ['«Fuera.»', '«Estas ya ganaron el año pasado.»'],
+      paso: ['«Paso.»', '«Paso. Te estoy mirando.»'],
+      envido: ['«Envido.»', '«Envido. Y no te tiemble la mano.»'],
+      mas: ['«Más.»', '«Subo. Llevo noventa años subiendo.»'],
+      quiero: ['«Quiero.»', '«Lo quiero. Se te ha visto.»'],
+      noQuiero: ['«No.»', '«Esa es tuya, chaval.»'],
+      ordago: ['«Órdago.»', '«Órdago. Como todos los años.»'],
+      declara: ['«Lo justo.»'],
+      gana: '«Otro año más. Ponme un anís.»',
+      pierde: '«Vaya. Toma, la baraja es tuya. Yo ya me la sé.»',
+    },
+    tics: { mediaSonrisa: 'se le escapa media sonrisa' },
+    significadoTics: { mediaSonrisa: 'lleva duples o 31' },
+  },
+
   // ——— Los cinco que ya estaban ———
   ruperto: {
     nombre: 'Agustín',
@@ -608,6 +656,8 @@ export const ES = {
     crecido: '¡CRECIDO!',
     achispado: '¡ACHISPADO!',
     senasFalsas: 'SEÑAS DE MENTIRA',
+    teLee: 'TE LEE',
+    ayudaTeLee: (cara: number) => `Con él se te nota el pulso con la Cara por debajo de ${cara}, no solo a 0`,
     ayudaSenasFalsas: (porCiento: number) => `Hace señas falsas para despistarte: no te fíes de más de ${100 - porCiento} de cada 100`,
     ayudaAchispado: 'Va achispado: farolea muchísimo, sube más y tira órdagos sin nada. Y se le notan los tics',
     ayudaCrecido: (quiereTodo: boolean) => `Va ganando de 5 o más: farolea el doble${quiereTodo ? ' y te lo quiere todo' : ''}`,
@@ -762,13 +812,18 @@ export const ES = {
     hucha: { nombre: 'Hucha de barro', efecto: 'Al acabar cada arena, 1 real por cada 5 que tengas ahorrados (hasta 5).', corto: 'intereses por arena' },
     navaja: { nombre: 'Navaja de Albacete', efecto: 'Si ganas un duelo con un órdago, recuperas 1 de Honra (hasta 3).', corto: 'órdago ganado, +1 de Honra' },
     jarraManolo: { nombre: 'La Jarra de Manolo', efecto: 'Cuando el rival te dice «no quiero», cobras 1 piedra más.', corto: '«no quiero», +1' },
+    barajaConcurso: {
+      nombre: 'La Baraja del concurso',
+      efecto: 'Una vez por mano, al descartarte, ves dos cartas del mazo y eliges cuál te quedas. Va en su propio hueco.',
+      corto: 'eliges entre dos cartas',
+    },
     garrota: {
       nombre: 'La Garrota del abuelo',
       efecto: 'Una vez por duelo, das un golpe con ella y el rival, del susto, hace la seña de lo mejor que lleva. Esa no miente.',
       corto: 'la seña de lo mejor que lleva',
     },
   } satisfies Record<IdObjeto, { nombre: string; efecto: string; corto: string; articulo?: 'el' }>,
-  tiposObjeto: { bebida: 'BEBIDA', jugarreta: 'JUGARRETA', amuleto: 'AMULETO', raro: 'OBJETO RARO' } satisfies Record<TipoObjeto, string>,
+  tiposObjeto: { bebida: 'BEBIDA', jugarreta: 'JUGARRETA', amuleto: 'AMULETO', raro: 'OBJETO RARO', baraja: 'BARAJA' } satisfies Record<TipoObjeto, string>,
 
   /**
    * Los compañeros. `cuando`: en qué momento se puede usar la seña; `desbloqueo`: qué hay que
@@ -909,7 +964,7 @@ export const ES = {
       salir: 'Salir',
       /** El rótulo del bar, en su fachada. */
       rotuloBar: 'BAR',
-      reglas: { chema: 'Se viene arriba', manolo: 'Una caña más', pepe: 'Señas de toda la vida' } as Partial<Record<IdRival, string>>,
+      reglas: { chema: 'Se viene arriba', manolo: 'Una caña más', pepe: 'Señas de toda la vida', arturo: 'Cara de piedra' } as Partial<Record<IdRival, string>>,
       sabido: (faroles: number) => `Aquí todo se cuenta: ya saben que te han pillado ${faroles} ${faroles === 1 ? 'farol' : 'faroles'}.`,
       ayudaRegla: {
         ruben: 'Si le ganas de 10 o más, Chema empezará arrugado.',
@@ -922,7 +977,18 @@ export const ES = {
         maria: 'No te quiere un órdago en la primera mano.',
         fernando: 'Una de cada cuatro señas que hace es de mentira.',
         pepe: 'Hace las cinco señas. Desde que alguien llega a 10 piedras, la mitad son de mentira.',
+        engracia: 'No te quiere un órdago antes de la tercera mano, y si se lo echas se ofende.',
+        anselmo: 'Envida siempre a la Chica. Si te pilla un farol, te pone penitencia.',
+        agapito: 'Te lee: con él se te nota con la Cara por debajo de 10. Y se lo cuenta al tío Arturo.',
+        arturo: 'Un solo tic, y solo con lo mejor. Con él se te nota con la Cara por debajo de 20.',
       } as Partial<Record<IdRival, string>>,
+    },
+
+    /** La Baraja del concurso: elegir entre dos cartas al descartarse. */
+    baraja: {
+      titulo: 'LA BARAJA DEL CONCURSO',
+      texto: 'Te la sabes de memoria: estas son las dos de arriba del mazo. Toca la que te quedas.',
+      quedarse: (carta: string) => `Quedarte ${carta}`,
     },
 
     /** Las señas del mus de parejas (la Garrota del abuelo): el gesto y lo que quiere decir. */
@@ -945,6 +1011,11 @@ export const ES = {
         resultado: 'Aurelio, para consolarse, le paga una ronda a Manolo. Manolo se soltará una mano antes.',
         mapa: 'Aurelio le ha invitado: se suelta una mano antes.',
         mesa: 'Aurelio le ha pagado una ronda: Manolo se suelta desde la segunda mano.',
+      },
+      agapitoCuenta: {
+        resultado: 'A Don Agapito no se le ha escapado que se te nota. Se lo cuenta al tío Arturo: empezarás con 10 menos de Cara.',
+        mapa: 'Don Agapito le ha contado que se te nota: empiezas con 10 menos de Cara.',
+        mesa: 'Don Agapito se lo ha contado: empiezas con 10 menos de Cara.',
       },
     },
 
@@ -973,6 +1044,8 @@ export const ES = {
       apuntes: 'Abres los Apuntes de Chema: el próximo tic te lo explican.',
       garrota: (rival: string, gesto: string, lleva: string) => `¡Garrotazo en el suelo! Del susto, ${rival} ${gesto}: ${lleva}.`,
       garrotaNada: (rival: string) => `¡Garrotazo en el suelo! ${rival} da un respingo, pero no hace ninguna seña: no lleva nada que señalar.`,
+      baraja: (carta: string) => `La Baraja del concurso: te quedas ${carta}.`,
+      teCala: (rival: string) => `${rival} te ha calado: desde ahora se te nota el pulso.`,
       sabido: (rival: string, faroles: number) => `${rival} ya sabe que te han pillado ${faroles} ${faroles === 1 ? 'farol' : 'faroles'} en esta casa.`,
       lazarillo: (rival: string, carta: string) => `El Lazarillo te enseña una carta de ${rival}: ${carta}.`,
       recaudadora: 'La Recaudadora apunta: si ganas el próximo órdago, cobras el triple.',
@@ -982,7 +1055,7 @@ export const ES = {
       cafePuchero: 'Un café de puchero: esta mano tienes una ronda más de mus.',
       invitarRonda: (rival: string) => `Invitas a ${rival} a una ronda: no querrá tu próximo envite`,
       pelota: (rival: string) => `Le haces la pelota a ${rival}: dos manos queriéndote más los envites`,
-      tahur: (sale: string, entra: string) => `El Tahúr te cambia el ${sale} por el ${entra}. Nadie se ha dado cuenta.`,
+      tahur: (sale: string, entra: string) => `El Tahúr te cambia ${sale} por ${entra}. Nadie se ha dado cuenta.`,
       tahurPillado: (rival: string, piedras: number) => `¡${rival} te ha pillado el cambio! Mano anulada: se lleva ${piedras} piedras.`,
       jubilado: (rival: string, tieneJuego: boolean) => `El Jubilado: «${rival} ${tieneJuego ? 'lleva juego' : 'no lleva juego'}. Ya me lo sé.»`,
       moza: (rival: string, estaMano: boolean) => `La Moza distrae a ${rival}: ${estaMano ? 'esta mano' : 'la próxima mano'} no hará tics, pero tampoco te leerá`,

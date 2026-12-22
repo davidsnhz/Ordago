@@ -1,6 +1,6 @@
 # Órdago — La gira
 
-14 de noviembre de 2026 · @david · *versión 15: la Montaña Palentina, ya en el juego, con la familia y la Garrota del abuelo*
+14 de noviembre de 2026 · @david · *versión 16: las fiestas del pueblo, ya en el juego, con Don Agapito, el tío Arturo y la Baraja del concurso*
 
 > **Para qué sirve este documento.** Es el catálogo de ideas de la gira: las arenas, quién juega en cada nivel, las paradas, los objetos y los compañeros. Está hecho para cambiarlo: quita, añade o retoca lo que quieras. Las reglas de fondo (las apuestas, los tics, la Cara, la IA) están en el [documento de diseño](diseno-juego.md); aquí va el contenido.
 >
@@ -242,6 +242,15 @@ Quien conozca el mus de verdad las reconocerá. Quien no, las irá aprendiendo e
 
 Las fiestas del pueblo: farolillos, casetas, la orquesta al fondo, olor a churros y, bajo la carpa, el concurso de mus de las fiestas. Aquí juegas contra los que llevan toda la vida jugándolo: casi no se dejan leer y a ti te leen enseguida. Se aprende a cobrar poco a poco y a cuidar la Cara.
 
+> **[nuevo] Ya está en el juego (14 de noviembre de 2026).** Don Agapito y el tío Arturo salen con marcador hasta que estén sus dibujos. Ganar al abuelo Pepe abre la arena, y ganar al tío Arturo acaba la gira con victoria hasta que esté el casino. Cómo ha quedado cada cosa:
+>
+> - **«Te lee» y «Cara de piedra».** Con Don Agapito se te nota el pulso con la Cara por debajo de 10, y con el tío Arturo, por debajo de 20. En cuanto bajas de ahí, la mesa avisa (*«Arturo te ha calado»*) y sale *SE TE NOTA* junto a tu Cara; ya no se quita en ese duelo, aunque la Cara vuelva a subir, igual que pasa a 0 con los demás. Junto a su retrato sale el letrero *TE LEE*.
+> - **«Se conocen de toda la vida».** Si jugando contra Don Agapito se te notó alguna vez, se lo cuenta al tío Arturo, le ganes o no: empiezas ese duelo con 10 menos de Cara. *Ejemplo: acabas con Don Agapito con 25 de Cara y se te notó; te sientas con el tío Arturo con 15, que ya está por debajo de 20: se te nota desde la primera mano.* Vale una vez: en la revancha ya no.
+> - **El tic del tío Arturo** (media sonrisa) solo puede salir con duples o con 31.
+> - **La Baraja del concurso** va en un hueco propio, el de baraja, que no gasta los de amuleto. Una vez por mano, al descartarte, la mesa se para y te enseña las dos cartas de arriba del mazo: tocas la que te quedas y la otra va al fondo. Si tiras más de una carta, la elegida es la primera que robas. *Ejemplo: tiras un 5 y ves una sota y un as; te quedas el as para la Chica.* Como la gira acaba hoy en el tío Arturo, no se llegará a usar hasta que esté el casino.
+> - **[cambiado] Don Francisco es más duro:** agresividad 7 (antes 5), y al descartar guarda también las parejas. Medido a 30 piedras, que es a lo que se juega aquí, se le ganaba el 70 % de los duelos. Ahora: **Doña Ignacia 43 %, Don Francisco 49 %, Don Agapito 37 % y el tío Arturo 37 %**.
+> - **La taberna de las fiestas** vende lo mismo que la del bar.
+
 #### Nivel 1 · Doña Ignacia, la Viuda (ya está en el juego)
 
 - **En las fiestas:** juega el concurso todos los años desde que enviudó.
@@ -253,7 +262,7 @@ Las fiestas del pueblo: farolillos, casetas, la orquesta al fondo, olor a churro
 #### Nivel 2 · Don Francisco, el Cura (ya está en el juego)
 
 - **En las fiestas:** es quien organiza el concurso.
-- **Cómo juega:** equilibrado y con buena memoria: si le faroleas dos veces, deja de creerte. · A 5 · F 5 · M 5 · Me 7 · O 5
+- **Cómo juega:** equilibrado y con buena memoria: si le faroleas dos veces, deja de creerte. · **[cambiado]** A 7 (antes 5) · F 5 · M 5 · Me 7 · O 5
 - **Tics:** bebe un sorbo de vino (lleva juego), mira al cielo (está faroleando) y junta las manos (lleva duples).
 - **Manía:** envida siempre a la Chica, lleve lo que lleve.
 - **Regla, «Penitencia»:** si te pilla un farol, tu próximo envite le paga 1 piedra más si lo gana él.
@@ -275,7 +284,7 @@ Las fiestas del pueblo: farolillos, casetas, la orquesta al fondo, olor a churro
 - **Cómo juega:** lleva toda la vida ganando este concurso. Casi no se le ve nada y él lo ve todo. · A 6 · F 6 · M 7 · Me 8 · O 9
 - **Tic:** solo uno: se le escapa media sonrisa → lleva duples o 31 (9 de cada 10).
 - **Regla, «Cara de piedra»:** casi no hace tics (solo ese, y solo con lo mejor), y te lee a ti: con él se te nota con la Cara por debajo de 20.
-- **[cambiado] Se programará con las fiestas · En la gira, «Se conocen de toda la vida»:** Don Agapito le cuenta lo que ha visto. Si con él se te notó, empiezas el duelo con 10 menos de Cara.
+- **[cambiado] Ya programado · En la gira, «Se conocen de toda la vida»:** Don Agapito le cuenta lo que ha visto. Si con él se te notó, empiezas el duelo con 10 menos de Cara.
 - **Premio, su objeto raro:** la Baraja del concurso.
 - **Frase:** «Siéntate, chaval, que no muerdo. Pero te voy a ganar.»
 
@@ -561,3 +570,4 @@ Para que lo vayas planeando. **[cambiado]** Cómo se hace cada personaje, paso a
 - **Versión 13 (4 de noviembre de 2026).** El bar, entero en el juego: Toño, Agustín, Aurelio y Manolo, con «Una caña más» y «Aurelio le invita», y la Jarra de Manolo de premio. Después del premio del jefe hay una parada antes de la siguiente arena. La taberna añade ocho objetos desde el bar.
 - **Versión 14 (14 de noviembre de 2026).** Los once compañeros, en el juego: los nueve que faltaban (el Tahúr, el Jubilado, la Moza, el Monaguillo, el Veterano, el Afilador, la Maruja, el Militar y el Dulzainero) con su pasiva y su seña, y los desbloqueos, que se guardan de una gira a otra. La pantalla de elegir compañero enseña los que faltan y cómo se consiguen; al conseguir uno se avisa. En la taberna y de premio sale cualquiera de los que tienes. Medidos con simulaciones: la seña del Veterano pasa de órdago obligado a un envite de 3 que no se puede rechazar, y al Tahúr le pillan más (8 % por punto de Ojo).
 - **Versión 15 (14 de noviembre de 2026).** La Montaña Palentina, entera en el juego: Martina, María, Fernando y el abuelo Pepe, con las cinco señas del mus de parejas como tics, «En esta casa todo se cuenta», las señas de mentira de Fernando y del abuelo, y la Garrota del abuelo de premio. María y Fernando suben un punto de agresividad después de medirlos. Ganar al abuelo acaba la gira hasta que estén las fiestas.
+- **Versión 16 (14 de noviembre de 2026).** Las fiestas del pueblo, enteras en el juego: Doña Ignacia, Don Francisco, Don Agapito («Te lee») y el tío Arturo («Cara de piedra»), con «Se conocen de toda la vida» y la Baraja del concurso de premio, que estrena el hueco de baraja. Don Francisco sube a agresividad 7 después de medirlo. Ganar al tío Arturo acaba la gira hasta que esté el casino.
